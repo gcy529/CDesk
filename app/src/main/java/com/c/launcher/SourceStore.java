@@ -32,6 +32,7 @@ public final class SourceStore {
     private static final String KEY_VOD_ACTIVE = "vod_active_index";
     private static final String KEY_LIVE = "live_sources";
     private static final String KEY_LIVE_ACTIVE = "live_active_index";
+    private static final String KEY_LIVE_DEFAULT = "live_default_channel";
 
     private SourceStore() { }
 
@@ -94,6 +95,20 @@ public final class SourceStore {
         c.getSharedPreferences(PREF, Context.MODE_PRIVATE)
                 .edit()
                 .putInt(isVod ? KEY_VOD_ACTIVE : KEY_LIVE_ACTIVE, index)
+                .commit();
+    }
+
+    /** 读直播默认频道名（打开直播直接起播它），没配返回空串 */
+    public static String getLiveDefault(Context c) {
+        String v = c.getSharedPreferences(PREF, Context.MODE_PRIVATE).getString(KEY_LIVE_DEFAULT, "");
+        return v == null ? "" : v.trim();
+    }
+
+    /** 设置直播默认频道名（留空表示不直出，退回频道列表） */
+    public static void setLiveDefault(Context c, String name) {
+        c.getSharedPreferences(PREF, Context.MODE_PRIVATE)
+                .edit()
+                .putString(KEY_LIVE_DEFAULT, name == null ? "" : name.trim())
                 .commit();
     }
 

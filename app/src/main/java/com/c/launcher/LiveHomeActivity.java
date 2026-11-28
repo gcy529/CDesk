@@ -97,6 +97,8 @@ public class LiveHomeActivity extends Activity {
                     tvState.setText(R.string.livepg_empty);
                 } else {
                     tvState.setVisibility(View.GONE);
+                    // 直出：配了默认频道且源里能匹配到，直接起播
+                    tryPlayDefault();
                 }
                 int ch = 0;
                 for (int i = 0; i < groups.size(); i++) { ch += groups.get(i).channels.size(); }
@@ -108,6 +110,29 @@ public class LiveHomeActivity extends Activity {
                 CLog.e("live: load failed " + reason);
             }
         });
+    }
+
+    /**
+     * 直出默认频道：用户配了默认频道名，且源里能匹配到，就直接起播播放器。
+     * 匹配不到就保持频道列表，让用户手选。播放器返回后列表仍在。
+     */
+    private void tryPlayDefault() {
+        String def = SourceStore.getLiveDefault(this);
+        if (def == null || def.length() == 0) { return; }
+        LiveApi.Channel c = LiveApi.findChannel(def);
+        if (c == null) {
+            CLog.i("live: default '" + def + "' not found, show list");
+            return;
+        }
+        String[] alts = LiveApi.urlsFor(c.name, c.url);
+        Intent i = new Intent(this, PlayerActivity.class);
+        i.putExtra(PlayerActivity.EXTRA_URL, c.url);
+        i.putExtra(PlayerActivity.EXTRA_NAME, c.name);
+        i.putExtra(PlayerActivity.EXTRA_LIVE, true);
+        i.putExtra(PlayerActivity.EXTRA_KIND, "live");
+        if (alts.length > 0) { i.putExtra(PlayerActivity.EXTRA_ALT, alts); }
+        startActivity(i);
+        CLog.i("live: auto-play default '" + c.name + "'");
     }
 
     private final class GroupAdapter extends BaseAdapter {
@@ -159,6 +184,11 @@ public class LiveHomeActivity extends Activity {
                 closeBtn.setText(R.string.source_close);
                 try { ThemeManager.styleButton(closeBtn, ThemeManager.current(LiveHomeActivity.this)); } catch (Throwable ignored) { }
                 root.addView(closeBtn);
+
+                android.widget.Button defBtn = new android.widget.Button(LiveHomeActivity.this);
+                defBtn.setText(R.string.live_default_channel);
+                try { ThemeManager.styleButton(defBtn, ThemeManager.current(LiveHomeActivity.this)); } catch (Throwable ignored) { }
+                root.addView(defBtn);
 
                 final android.app.AlertDialog dialog = new android.app.AlertDialog.Builder(LiveHomeActivity.this)
                         .setTitle(R.string.source_manager_title)
@@ -263,6 +293,27 @@ public class LiveHomeActivity extends Activity {
                             url = sources.get(0).url;
                             load();
                         }
+                    }
+                });
+
+                defBtn.setOnClickListener(new View.OnClickListener() {
+                    @Override public void onClick(View v) {
+                        final android.widget.EditText et = new android.widget.EditText(LiveHomeActivity.this);
+                        et.setHint(R.string.live_default_channel_hint);
+                        et.setSingleLine(true);
+                        et.setText(SourceStore.getLiveDefault(LiveHomeActivity.this));
+                        new android.app.AlertDialog.Builder(LiveHomeActivity.this)
+                                .setTitle(R.string.live_default_channel)
+                                .setView(et)
+                                .setPositiveButton(android.R.string.ok, new android.content.DialogInterface.OnClickListener() {
+                                    @Override public void onClick(android.content.DialogInterface d, int w) {
+                                        String val = et.getText().toString().trim();
+                                        SourceStore.setLiveDefault(LiveHomeActivity.this, val);
+                                        CLog.i("live: default channel set to '" + val + "'");
+                                    }
+                                })
+                                .setNegativeButton(android.R.string.cancel, null)
+                                .show();
                     }
                 });
 

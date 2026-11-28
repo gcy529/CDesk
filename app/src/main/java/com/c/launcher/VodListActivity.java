@@ -22,12 +22,17 @@ public class VodListActivity extends Activity {
     public static final String EXTRA_TID = "tid";
     public static final String EXTRA_TITLE = "title";
     public static final String EXTRA_KEY = "key";
+    /** 分类直出：所有分类的 tid，用 | 分隔，配合 EXTRA_TID_NAMES 按位置对应。
+     *  传了它则不再需要 EXTRA_TID，列表页可随时切分类。 */
+    public static final String EXTRA_TIDS = "tids";
+    public static final String EXTRA_TID_NAMES = "tid_names";
 
     private ListView list;
     private TextView tvState;
     private final List<SourceApi.Video> items = new ArrayList<SourceApi.Video>();
     private VideoAdapter adapter;
     private String base, tid, key;
+    private String[] tids, tidNames;
     private int page = 1;
     private boolean loading, ended;
 
@@ -39,6 +44,10 @@ public class VodListActivity extends Activity {
         tid = getIntent().getStringExtra(EXTRA_TID);
         key = getIntent().getStringExtra(EXTRA_KEY);
         String title = getIntent().getStringExtra(EXTRA_TITLE);
+        tids = splitPipe(getIntent().getStringExtra(EXTRA_TIDS));
+        tidNames = splitPipe(getIntent().getStringExtra(EXTRA_TID_NAMES));
+        if (tid == null || (tid.length() == 0 && tids.length > 0)) { tid = tids.length > 0 ? tids[0] : null; }
+        if (title == null || (title.length() == 0 && tidNames.length > 0)) { title = tidNames.length > 0 ? tidNames[0] : null; }
         TextView tvTitle = (TextView) findViewById(R.id.tvVodTitle);
         tvTitle.setText(title == null ? getString(R.string.vod_title) : title);
         list = (ListView) findViewById(R.id.lvVideos);
@@ -54,7 +63,45 @@ public class VodListActivity extends Activity {
                 if (total > 0 && first + visible >= total - 2) { loadMore(); }
             }
         });
+        // 分类切换按钮：直出模式（多个分类）才显示
+        android.widget.Button btnCats = (android.widget.Button) findViewById(R.id.btnCats);
+        if (btnCats != null && tids.length > 1) {
+            btnCats.setVisibility(View.VISIBLE);
+            btnCats.setText(R.string.vod_cats_title);
+            btnCats.setOnClickListener(new View.OnClickListener() {
+                @Override public void onClick(View v) { showCats(); }
+            });
+        }
         loadMore();
+    }
+
+    private static String[] splitPipe(String s) {
+        if (s == null || s.length() == 0) { return new String[0]; }
+        return s.split("\\|");
+    }
+
+    /** 直出模式下切分类：弹分类列表，选中后换 tid/标题并重载 */
+    private void showCats() {
+        final String[] names = tidNames;
+        final String[] ids = tids;
+        if (names.length == 0) { return; }
+        final android.app.AlertDialog dialog = new android.app.AlertDialog.Builder(this)
+                .setTitle(R.string.vod_cats_title)
+                .setItems(names, new android.content.DialogInterface.OnClickListener() {
+                    @Override public void onClick(android.content.DialogInterface d, int w) {
+                        tid = ids[w];
+                        TextView tvTitle = (TextView) findViewById(R.id.tvVodTitle);
+                        tvTitle.setText(names[w]);
+                        items.clear();
+                        page = 1;
+                        ended = false;
+                        loading = false;
+                        loadMore();
+                        CLog.i("plugin: switch category to " + names[w]);
+                    }
+                })
+                .create();
+        dialog.show();
     }
 
     private void loadMore() {

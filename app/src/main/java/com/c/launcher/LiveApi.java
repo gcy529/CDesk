@@ -121,6 +121,34 @@ public final class LiveApi {
         return out.toArray(new String[0]);
     }
 
+    /**
+     * 按名字找频道，用于"打开即播默认频道"。
+     * 先精确匹配（忽略大小写与首尾空格），找不到再按包含匹配（配置名与频道名互相包含）。
+     * 这样 "CCTV-1" 能命中源里的 "CCTV1"、"CCTV-1 HD"、"央视一台" 之类。返回第一个命中，没有则 null。
+     */
+    public static Channel findChannel(String name) {
+        if (name == null) { return null; }
+        String n = name.trim();
+        if (n.length() == 0) { return null; }
+        String lower = n.toLowerCase();
+        // 1) 精确匹配
+        for (int i = 0; i < CACHE.size(); i++) {
+            List<Channel> cs = CACHE.get(i).channels;
+            for (int j = 0; j < cs.size(); j++) {
+                if (cs.get(j).name.trim().toLowerCase().equals(lower)) { return cs.get(j); }
+            }
+        }
+        // 2) 包含匹配
+        for (int i = 0; i < CACHE.size(); i++) {
+            List<Channel> cs = CACHE.get(i).channels;
+            for (int j = 0; j < cs.size(); j++) {
+                String cn = cs.get(j).name.trim().toLowerCase();
+                if (cn.contains(lower) || lower.contains(cn)) { return cs.get(j); }
+            }
+        }
+        return null;
+    }
+
     private static Group find(List<Group> list, String name) {
         for (int i = 0; i < list.size(); i++) {
             if (list.get(i).name.equals(name)) { return list.get(i); }

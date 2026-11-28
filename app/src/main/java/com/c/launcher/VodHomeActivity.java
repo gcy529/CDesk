@@ -33,6 +33,8 @@ public class VodHomeActivity extends Activity {
     private final List<SourceApi.Cat> cats = new ArrayList<SourceApi.Cat>();
     private CatAdapter adapter;
     private String base;
+    /** 加载序号：每次 load() 自增，回调里只认最新的那次，避免切源时旧请求晚到跳到过期分类 */
+    private int loadSeq = 0;
 
     @Override protected void onCreate(Bundle b) {
         super.onCreate(b);
@@ -72,10 +74,12 @@ public class VodHomeActivity extends Activity {
         }
         tvState.setVisibility(View.VISIBLE);
         tvState.setText(R.string.vodpg_loading);
+        final int seq = ++loadSeq;
         VodAsync.go(this, new VodAsync.Job<List<SourceApi.Cat>>() {
             @Override public List<SourceApi.Cat> run() throws Exception { return SourceApi.categories(base); }
         }, new VodAsync.Done<List<SourceApi.Cat>>() {
             @Override public void ok(List<SourceApi.Cat> v) {
+                if (seq != loadSeq) { return; } // 过期回调，丢弃
                 cats.clear();
                 if (v != null) { cats.addAll(v); }
                 adapter.notifyDataSetChanged();
@@ -84,15 +88,33 @@ public class VodHomeActivity extends Activity {
                     tvState.setText(R.string.vodpg_empty);
                 } else {
                     tvState.setVisibility(View.GONE);
+                    // 直出：加载完分类后直接跳第一个分类的影片列表，不留在宫格
+                    openDirect(0);
                 }
                 CLog.i("plugin: home ok cats=" + cats.size());
             }
             @Override public void fail(String reason) {
+                if (seq != loadSeq) { return; }
                 tvState.setVisibility(View.VISIBLE);
                 tvState.setText(getString(R.string.vodpg_failed, reason));
                 CLog.e("plugin: home failed " + reason);
             }
         });
+    }
+
+    /** 带全部分类进列表页：直出模式下列表页可随时切分类 */
+    private void putAllCats(Intent i) {
+        if (cats.size() > 1) {
+            StringBuilder sb = new StringBuilder();
+            StringBuilder nb = new StringBuilder();
+            for (int k = 0; k < cats.size(); k++) {
+                if (k > 0) { sb.append('|'); nb.append('|'); }
+                sb.append(cats.get(k).id);
+                nb.append(cats.get(k).name);
+            }
+            i.putExtra(VodListActivity.EXTRA_TIDS, sb.toString());
+            i.putExtra(VodListActivity.EXTRA_TID_NAMES, nb.toString());
+        }
     }
 
     private void open(int pos) {
@@ -101,7 +123,13 @@ public class VodHomeActivity extends Activity {
         i.putExtra(VodListActivity.EXTRA_BASE, base);
         i.putExtra(VodListActivity.EXTRA_TID, c.id);
         i.putExtra(VodListActivity.EXTRA_TITLE, c.name);
+        putAllCats(i);
         startActivity(i);
+    }
+
+    /** 直出：加载完自动进第一个分类的影片列表 */
+    private void openDirect(int pos) {
+        open(pos);
     }
 
     /**
