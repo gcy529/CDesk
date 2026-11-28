@@ -9,9 +9,12 @@ import android.view.LayoutInflater;
 import android.view.View;
 import android.view.ViewGroup;
 import android.widget.AdapterView;
+import android.widget.ArrayAdapter;
 import android.widget.BaseAdapter;
 import android.widget.EditText;
 import android.widget.GridView;
+import android.widget.LinearLayout;
+import android.widget.ListView;
 import android.widget.TextView;
 import android.widget.Toast;
 
@@ -34,9 +37,11 @@ public class VodHomeActivity extends Activity {
     @Override protected void onCreate(Bundle b) {
         super.onCreate(b);
         setContentView(R.layout.activity_vod_home);
+        // 老用户从单源迁移到多源
+        SourceStore.migrateFromLegacy(this);
         Screen.apply(this);
         findViewById(android.R.id.content).setBackgroundColor(ThemeManager.current(this).bgTop);
-        base = getSharedPreferences("cdesk_core", MODE_PRIVATE).getString("vod_api", "");
+        base = SourceStore.getActiveUrl(this, true);
         grid = (GridView) findViewById(R.id.gridCats);
         tvState = (TextView) findViewById(R.id.tvVodState);
         adapter = new CatAdapter();
@@ -100,31 +105,153 @@ public class VodHomeActivity extends Activity {
     }
 
     /**
-     * 换源 = 直接在这填接口地址。
-     * 以前点「换源」只是跳设置页，可设置页里根本没有这一项，等于让人无处可填。
+     * 多源管理：列出所有源，可添加、删除、切换当前源。
+     * 点击某个源即切换为当前源并重新加载。
      */
     private void openSourceSettings() {
-        final EditText et = new EditText(this);
-        et.setHint(R.string.vodpg_api_hint);
-        et.setSingleLine(true);
-        if (base != null) { et.setText(base); }
-        et.setSelection(et.getText().length());
-        new AlertDialog.Builder(this)
-                .setTitle(R.string.vodpg_api_title)
-                .setMessage(R.string.vodpg_api_msg)
-                .setView(et)
-                .setPositiveButton(android.R.string.ok, new DialogInterface.OnClickListener() {
-                    @Override public void onClick(DialogInterface d, int w) {
-                        String v = et.getText().toString().trim();
-                        getSharedPreferences("cdesk_core", MODE_PRIVATE)
-                                .edit().putString("vod_api", v).commit();
-                        base = v;
-                        CLog.i("plugin: api saved " + v);
-                        load();
+        final List<SourceStore.Source> sources = SourceStore.getSources(this, true);
+        final int active = SourceStore.getActiveIndex(this, true);
+
+        // 对话框内布局：ListView + 添加按钮
+        LinearLayout root = new LinearLayout(this);
+        root.setOrientation(LinearLayout.VERTICAL);
+        root.setPadding(24, 20, 24, 20);
+
+        final ListView list = new ListView(this);
+        final ArrayAdapter<String> adapter = new ArrayAdapter<String>(this,
+                android.R.layout.simple_list_item_1, new ArrayList<String>());
+        list.setAdapter(adapter);
+
+        final LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(
+                LinearLayout.LayoutParams.MATCH_PARENT, 0, 1f);
+        list.setLayoutParams(lp);
+        root.addView(list);
+
+        android.widget.Button addBtn = new android.widget.Button(this);
+        addBtn.setText(R.string.source_add);
+        try { ThemeManager.styleButton(addBtn, ThemeManager.current(this)); } catch (Throwable ignored) { }
+        root.addView(addBtn);
+
+        android.widget.Button closeBtn = new android.widget.Button(this);
+        closeBtn.setText(R.string.source_close);
+        try { ThemeManager.styleButton(closeBtn, ThemeManager.current(this)); } catch (Throwable ignored) { }
+        root.addView(closeBtn);
+
+        final AlertDialog dialog = new AlertDialog.Builder(this)
+                .setTitle(R.string.source_manager_title)
+                .setView(root)
+                .create();
+
+        final Runnable refreshList = new Runnable() {
+            @Override public void run() {
+                adapter.clear();
+                int cur = SourceStore.getActiveIndex(VodHomeActivity.this, true);
+                for (int i = 0; i < sources.size(); i++) {
+                    String label = sources.get(i).name
+                            + "  \n" + sources.get(i).url;
+                    if (i == cur) { label += "\n[当前]"; }
+                    adapter.add(label);
+                }
+            }
+        };
+        refreshList.run();
+
+        list.setOnItemClickListener(new AdapterView.OnItemClickListener() {
+            @Override public void onItemClick(AdapterView<?> p, View v, int pos, long id) {
+                SourceStore.Source s = sources.get(pos);
+                SourceStore.setActiveIndex(VodHomeActivity.this, true, pos);
+                base = s.url;
+                CLog.i("plugin: source switched to " + s.name);
+                dialog.dismiss();
+                load();
+            }
+        });
+
+        list.setOnItemLongClickListener(new AdapterView.OnItemLongClickListener() {
+            @Override public boolean onItemLongClick(AdapterView<?> p, View v, int pos, long id) {
+                SourceStore.Source s = sources.get(pos);
+                android.content.DialogInterface.OnClickListener del = new android.content.DialogInterface.OnClickListener() {
+                    @Override public void onClick(android.content.DialogInterface d, int w) {
+                        sources.remove(pos);
+                        // 如果删的是当前源，把索引重置
+                        int cur = SourceStore.getActiveIndex(VodHomeActivity.this, true);
+                        if (cur == pos) {
+                            SourceStore.setActiveIndex(VodHomeActivity.this, true, -1);
+                            base = sources.isEmpty() ? "" : sources.get(0).url;
+                            if (!sources.isEmpty()) { SourceStore.setActiveIndex(VodHomeActivity.this, true, 0); }
+                        } else if (cur > pos) {
+                            SourceStore.setActiveIndex(VodHomeActivity.this, true, cur - 1);
+                        }
+                        SourceStore.saveSources(VodHomeActivity.this, true, sources);
+                        refreshList.run();
+                        CLog.i("plugin: source deleted " + s.name);
+                        if (dialog.isShowing()) {
+                            dialog.getButton(AlertDialog.BUTTON_POSITIVE)
+                                    .setEnabled(true);
+                        }
                     }
-                })
-                .setNegativeButton(android.R.string.cancel, null)
-                .show();
+                };
+                new AlertDialog.Builder(VodHomeActivity.this)
+                        .setTitle(R.string.source_delete_title)
+                        .setMessage(getString(R.string.source_delete_msg, s.name))
+                        .setPositiveButton(R.string.source_delete_yes, del)
+                        .setNegativeButton(android.R.string.cancel, null)
+                        .show();
+                return true;
+            }
+        });
+
+        addBtn.setOnClickListener(new View.OnClickListener() {
+            @Override public void onClick(View v) {
+                final EditText nameEt = new EditText(VodHomeActivity.this);
+                nameEt.setHint(R.string.source_name_hint);
+                nameEt.setSingleLine(true);
+                final EditText urlEt = new EditText(VodHomeActivity.this);
+                urlEt.setHint(R.string.vodpg_api_hint);
+                urlEt.setSingleLine(true);
+                LinearLayout form = new LinearLayout(VodHomeActivity.this);
+                form.setOrientation(LinearLayout.VERTICAL);
+                form.setPadding(24, 10, 24, 10);
+                form.addView(nameEt);
+                form.addView(urlEt);
+                new AlertDialog.Builder(VodHomeActivity.this)
+                        .setTitle(R.string.source_add_title)
+                        .setView(form)
+                        .setPositiveButton(android.R.string.ok, new DialogInterface.OnClickListener() {
+                            @Override public void onClick(DialogInterface d, int w) {
+                                String name = nameEt.getText().toString().trim();
+                                String url = urlEt.getText().toString().trim();
+                                if (url.length() == 0) { return; }
+                                if (name.length() == 0) { name = "源" + (sources.size() + 1); }
+                                sources.add(new SourceStore.Source(name, url));
+                                SourceStore.saveSources(VodHomeActivity.this, true, sources);
+                                // 新加的源设为当前
+                                SourceStore.setActiveIndex(VodHomeActivity.this, true, sources.size() - 1);
+                                base = url;
+                                CLog.i("plugin: source added " + name);
+                                refreshList.run();
+                                load();
+                            }
+                        })
+                        .setNegativeButton(android.R.string.cancel, null)
+                        .show();
+            }
+        });
+
+        closeBtn.setOnClickListener(new View.OnClickListener() {
+            @Override public void onClick(View v) {
+                dialog.dismiss();
+                // 若当前源未设置但列表有，自动取第一个
+                int cur = SourceStore.getActiveIndex(VodHomeActivity.this, true);
+                if (cur < 0 && !sources.isEmpty()) {
+                    SourceStore.setActiveIndex(VodHomeActivity.this, true, 0);
+                    base = sources.get(0).url;
+                    load();
+                }
+            }
+        });
+
+        dialog.show();
     }
 
     private void openSearch() {
