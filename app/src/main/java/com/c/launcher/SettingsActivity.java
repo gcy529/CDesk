@@ -44,6 +44,7 @@ public class SettingsActivity extends Activity {
         final Button btnOrient = (Button) findViewById(R.id.btnSetOrient);
         Button btnLang = (Button) findViewById(R.id.btnSetLang);
         final Button btnDevice = (Button) findViewById(R.id.btnSetDevice);
+        final Button btnForm = (Button) findViewById(R.id.btnSetForm);
         Button btnTransfer = (Button) findViewById(R.id.btnSetTransfer);
         Button btnRemote = (Button) findViewById(R.id.btnSetRemote);
         Button btnUpdate = (Button) findViewById(R.id.btnSetUpdate);
@@ -53,7 +54,7 @@ public class SettingsActivity extends Activity {
         final Button btnCleanup = (Button) findViewById(R.id.btnSetCleanup);
         final Button btnBack = (Button) findViewById(R.id.btnSetBack);
 
-        Button[] all = new Button[] { btnCore, btnWall, btnOrient, btnLang, btnDevice, btnRemote, btnTransfer, btnUpdate, btnDisclaimer, btnLog, btnCleanup, btnBack };
+        Button[] all = new Button[] { btnCore, btnWall, btnOrient, btnLang, btnDevice, btnForm, btnRemote, btnTransfer, btnUpdate, btnDisclaimer, btnLog, btnCleanup, btnBack };
         for (int i = 0; i < all.length; i++) {
             if (all[i] != null) ThemeManager.styleButton(all[i], p);
         }
@@ -98,6 +99,19 @@ public class SettingsActivity extends Activity {
                 btnDevice.setText(DeviceType.label(SettingsActivity.this,
                         DeviceType.effective(SettingsActivity.this)));
                 CLog.i("device type manual -> " + next);
+            }
+        });
+
+        // 桌面形态：标准 / TVV 循环，切换后回桌面即生效
+        btnForm.setText(DesktopForm.label(this, DesktopForm.get(this)));
+        btnForm.setOnClickListener(new View.OnClickListener() {
+            @Override public void onClick(View v) {
+                int cur = DesktopForm.get(SettingsActivity.this);
+                int next = cur == DesktopForm.STANDARD ? DesktopForm.TVV : DesktopForm.STANDARD;
+                DesktopForm.set(SettingsActivity.this, next);
+                btnForm.setText(DesktopForm.label(SettingsActivity.this, next));
+                CLog.i("desktop form -> " + next);
+                Toast.makeText(SettingsActivity.this, R.string.form_hint, Toast.LENGTH_SHORT).show();
             }
         });
 

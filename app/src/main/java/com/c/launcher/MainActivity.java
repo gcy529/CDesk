@@ -105,7 +105,10 @@ public class MainActivity extends Activity {
         Screen.apply(this);
         getWindow().setFlags(WindowManager.LayoutParams.FLAG_FULLSCREEN,
                 WindowManager.LayoutParams.FLAG_FULLSCREEN);
-        setContentView(R.layout.activity_main);
+        // 桌面形态：标准版 / TVV 版（左右悬浮高德/音乐）。设置里切换，切换后重建即生效
+        boolean tvvMode = DesktopForm.get(this) == DesktopForm.TVV;
+        setContentView(tvvMode ? R.layout.activity_main_tvv : R.layout.activity_main);
+        if (tvvMode) wireTvvCards();
         // 按屏宽自适应：右侧留白 + 应用列数，小屏不再把应用挤没
         fitContentLayout();
         // 切语言会把 Activity 重建一遍，之前每次都掉回「应用」页。
@@ -921,6 +924,43 @@ public class MainActivity extends Activity {
 
     private int dp(float v) {
         return (int) (v * getResources().getDisplayMetrics().density + 0.5f);
+    }
+
+    // ---------- TVV 版：左右悬浮卡片接入 ----------
+
+    /** 接入 TVV 版左右悬浮卡片：左侧高德、右侧音乐，点一下拉起已装 App */
+    private void wireTvvCards() {
+        View cardAmap = findViewById(R.id.cardAmap);
+        if (cardAmap != null) {
+            cardAmap.setOnClickListener(new View.OnClickListener() {
+                @Override public void onClick(View v) {
+                    if (!launchByPackage("com.autonavi.minimap")) {
+                        Toast.makeText(MainActivity.this, R.string.amap_not_installed, Toast.LENGTH_SHORT).show();
+                    }
+                }
+            });
+        }
+        View cardMusic = findViewById(R.id.cardMusic);
+        if (cardMusic != null) {
+            cardMusic.setOnClickListener(new View.OnClickListener() {
+                @Override public void onClick(View v) {
+                    // 优先拉起常见音乐 App，都未装才提示
+                    if (launchByPackage("com.tencent.qqmusic")) return;
+                    if (launchByPackage("com.netease.cloudmusic")) return;
+                    Toast.makeText(MainActivity.this, R.string.music_not_installed, Toast.LENGTH_SHORT).show();
+                }
+            });
+        }
+    }
+
+    /** 按包名拉起已装 App；未装返回 false（不弹提示，由调用方决定） */
+    private boolean launchByPackage(String pkg) {
+        Intent intent = getPackageManager().getLaunchIntentForPackage(pkg);
+        if (intent != null) {
+            startActivity(intent);
+            return true;
+        }
+        return false;
     }
 
     /** 记住当前页号，切语言/重建后回到这一页 */
