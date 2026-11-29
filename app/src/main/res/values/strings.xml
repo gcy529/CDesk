@@ -215,6 +215,7 @@
     <string name="nav_open_apps">应用</string>
     <string name="nav_open_amap_hint">未装高德时点击打开系统高德 App</string>
     <string name="nav_map_desc">导航桌面：地图铺满整屏，点击左下导航卡进入高德查导航</string>
+    <string name="nav_chevron">›</string>
     <string name="settings_orient_portrait">桌面朝向：固定竖屏</string>
     <string name="fav_added">已收藏</string>
     <string name="fav_removed">已取消收藏</string>
