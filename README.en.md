@@ -1,117 +1,118 @@
-<p align="center"><img src="assets/icon-512.png" width="88" alt="CDesk"></p>
+<p align="center"><img src="assets/icon-512.png" width="88" alt="C桌面"></p>
 
-# C桌面·全功能版 / CDesk Pro
+# C桌面·Full-Featured Edition / CDesk Pro
 
-[中文](README.md) | [English](README.en.md) | [繁體](README.zh-TW.md)
+[Chinese](README.md) | [English](README.en.md)
 
 > **C = Car · Clean · Cheap**
-> A clean home screen for old car head units, TV boxes, and Android TV. No ads, no recommendation feeds.
+> A clean desktop for old car head units, TV boxes, and Android TV. No ads, no recommendation feeds.
 
-**Official site (direct access from mainland China): [https://gcy5.cn.mt](https://gcy5.cn.mt)** — feature overview, install steps, FAQ, and group/feedback links all live there.
+**Official website (direct access in China): [https://gcy5.cn.mt](https://gcy5.cn.mt)** —— Feature introduction, installation steps, FAQ, and group joining/feedback are all here.
 
-> **This is the Pro build (rolling test)**: everything in the Lite build, plus — 📱 phone-scan remote control (no panic if you lose the physical remote), 🎬 media page (live / movies / music, import your own content), 🎨 theme skins and custom wallpapers. New features are validated in the Pro build first, then folded into Lite once stable.
-> Just want a clean home screen, preferring stability and a small install? Pick the **[Lite build (stable)](https://github.com/gcy529/CDesk/tree/main)**. Both builds share one signature and can overwrite-install each other.
+> **This is the Full-Featured Edition (rolling test)**: everything from the Lite Edition, plus——📱 Phone scan-to-control (no fear of losing the physical remote), 🎬 Media page (channels / movies & TV / music, with content imported by yourself), 🎨 Theme switching and custom wallpapers. New features are first validated in the Full-Featured Edition, then merged into the Lite Edition after stabilization.
+> Just need a clean desktop, prefer stability and small size? Please choose **[Lite Edition (Stable Version)](https://github.com/gcy529/CDesk/tree/main)**. Both versions share the same signature and can overwrite-install each other.
 
 <p align="center">
-  <img src="assets/monkeycode-dev-1.webp" width="420" alt="MonkeyCode cloud collaboration">
+  <img src="assets/monkeycode-dev-1.webp" width="420" alt="MonkeyCode 云端协作">
   &nbsp;&nbsp;
-  <img src="assets/monkeycode-dev-2.webp" width="420" alt="iFLYTEK Spark MaaS platform">
+  <img src="assets/monkeycode-dev-2.webp" width="420" alt="讯飞星辰 MaaS 平台">
 </p>
 
 ---
 
 ## What is this
 
-Millions of car head units and TV boxes made in China between 2015–2022 still work fine, but their stock launchers are slow, ugly, and ad-heavy, and the vendors stopped updating them long ago.
+There are a large number of car head units and TV boxes from 2015–2022 in China; their hardware is still usable, but the system desktop is laggy, ugly, and full of ads, and official updates have long ceased.
 
-**CDesk does four things:**
+**C桌面 does only four things:**
 
-| Feature | Notes |
+| Capability | Description |
 |---|---|
-| 🖥 Home replacement | Three pages (Recent / Apps / Media), defaults to "Recent", D-pad navigation |
-| 🌙 Wallpapers | 4 built-in (Daylight Girl / Whale Night / Morning Light / Golden Hour) + solid color + up to 3 custom photos, with day/night auto (Morning Light 6:00–18:00, Golden Hour otherwise) |
-| 📶 Live network speed | Floating display in both bottom corners, pure `TrafficStats` delta sampling, zero wake cost |
-| 📁 LAN file transfer | Built-in HTTP server — scan a QR code or type the address from your phone to send APKs to the unit |
+| 🖥 Replace default desktop | Three-page desktop (Recent / Apps / Media), defaulting to "Recent", with the remote's direction keys for paging |
+| 🌙 Wallpaper | 4 built-in ones (Sunlight Girl / Whale Night / Morning Light / Golden Hour) + solid colors + up to 3 custom photos, with optional day-night auto-switching (6:00–18:00 uses Morning Light, the rest uses Golden Hour) |
+| 📶 Real-time network speed | Floating display at the bottom left and right corners, pure `TrafficStats` differential sampling, zero wake-up cost |
+| 📁 LAN file transfer | Built-in HTTP service, transfer APKs to the car head unit by scanning a QR code or entering the address from a phone |
 
-Also: media page (live / movies / music — **14 built-in audio-source test radio streams**, for testing the player only, not content provision; one tap to listen. You can also import your own playlists; favorites and recent plays are recorded), in-app language switch (Simplified / Traditional, following the system by default), and IP-based auto weather. First launch is interruption-free — the usage notes and the default-launcher guide both live under Settings, and the home screen never pops up dialogs.
+Also: Media page (live / movies & TV / music, **14 built-in audio-source test radio stations**——for player function testing only, not content provision; click to listen. You can also import your own playlists, with favorites and recently played all recorded), in-app language switching (Simplified / Traditional, following the system by default), IP-based automatic weather location. First launch is interruption-free——usage instructions and the default desktop setup guide are both collected under "Settings", with no pop-ups on the desktop page.
 
-> Wallpapers and updates, bug reports, and feature suggestions: WeChat official account **韭菜超先生 (JiuCai Chao)** — if you lost your APK, you can get it back there too.
+> For wallpapers and update releases, bug feedback, and feature suggestions, please go to the official account "**韭菜超先生**"——you can also recover a lost APK from here.
 
-> You can also join the QQ group **「C桌面会员群」** (group number **970805386**) — installation help, feature wishes, and new builds are posted to the group first.
-> The official-account QR code and a one-tap group-join link are on the [official site](https://gcy5.cn.mt).
+> You can also join the QQ group "**C桌面会员群**" (group number **970805386**)——for installation help, feature wishes, and early access to new versions in the group.
+> The official account QR code and one-click group joining entry are available on the [official website](https://gcy5.cn.mt).
 
 ---
 
-## Install
+## Installation
 
-### Download the APK (faster route recommended for mainland China)
+### Download APK (recommended acceleration line in China)
 
-**Take a look at the [official site gcy5.cn.mt](https://gcy5.cn.mt) before deciding whether to install** — the full download entry is at the bottom of the page.
+**You can first visit the official website [gcy5.cn.mt](https://gcy5.cn.mt) to take a look before deciding whether to install** —— there are complete download entries at the bottom of the page.
 
 Latest version downloads:
 
-- [Official site download page](https://gcy5.cn.mt) (direct from mainland China, recommended)
+- [Official website download page](https://gcy5.cn.mt) (direct access in China, recommended)
 - [GitHub Releases](https://github.com/gcy529/CDesk/releases/latest) (overseas)
 
-Each release ships with a SHA-256 checksum. If you can't install or download, report it to the official account 「韭菜超先生」.
+Each version comes with a SHA-256 checksum. If you cannot install or download, report the issue to the official account "韭菜超先生".
 
 ### Local build
 
 ```bash
-# JDK 17 + Android SDK required
+# 需要 JDK 17 + Android SDK
 ./gradlew assembleDebug
-# Output: app/build/outputs/apk/debug/app-debug.apk
+# 产物：app/build/outputs/apk/debug/app-debug.apk
 ```
 
-### After installing
+### After installation
 
-Press Home after installation; the system shows a "choose launcher" dialog — pick C桌面 and set it as default.
-Some head-unit firmware locks the Home key: tap the "C桌面" entry in the app list yourself to bring up the same dialog.
+After installation, press the Home key; the system will pop up "Choose desktop". Select C桌面 and set it as the default.
+Some car head unit firmware locks the Home key: from the app list, tap the "C桌面" entry itself, and the selection dialog can also be brought up.
 
 ---
 
-## Why it runs on old devices
+## Why it can run on old devices
 
-minSdk 16 (Android 4.1) up to targetSdk 34 (Android 14+), one APK. Every version gap is branch-handled:
+minSdk 16 (Android 4.1) to targetSdk 34 (Android 14+), the same APK. Every version difference has a branch:
 
-| Gotcha | How it's handled |
+| Pitfall | Handling |
 |---|---|
 | Overlay window type | `SDK >= 26 ? TYPE_APPLICATION_OVERLAY : TYPE_PHONE` |
 | Foreground service | `SDK >= 26 ? startForegroundService : startService` |
-| Notification channels | `NotificationChannel` created only on `SDK >= 26` |
-| `PendingIntent` mutability | `FLAG_IMMUTABLE` added on `SDK >= 23` (mandatory on Android 12) |
-| Player request headers | `SDK >= 21` uses `setVideoURI(uri, headers)`, older versions fall back to the headerless overload |
-| `JSONArray.remove` | Not used; replaced with copy-with-length-cap (`remove(int)` is API 19) |
-| Themes | `values/` uses `Theme.NoTitleBar.Fullscreen`, `values-v21/` uses Material |
-| App visibility | `<queries>` declared in the manifest, so apps list correctly on Android 11+ |
-| No touchscreen | `<uses-feature touchscreen required="false">`, so head units/TVs can install it |
+| Notification channel | Create `NotificationChannel` only when `SDK >= 26` |
+| `PendingIntent` mutability | Add `FLAG_IMMUTABLE` when `SDK >= 23` (mandatory on Android 12) |
+| Player with request headers | Use `setVideoURI(uri, headers)` when `SDK >= 21`; fall back to the headerless overload on lower versions |
+| `JSONArray.remove` | Do not use it; instead, copy while limiting length (`remove(int)` is API 19) |
+| Theme | Use `Theme.NoTitleBar.Fullscreen` in `values/`, and Material only in `values-v21/` |
+| App visibility | Declare `<queries>` in the manifest, so apps can be listed on Android 11+ |
+| No touchscreen | `<uses-feature touchscreen required="false">`, so it can be installed on car head units/TVs |
 
-Every item above is guarded by a test: `.github/workflows/test.yml` runs Robolectric all-component launch smoke plus two lint checks, `NewApi` and `UnspecifiedImmutableFlag`.
+Each of the above items is covered by corresponding tests: in `.github/workflows/test.yml`, there is a Robolectric full-component startup smoke test + two lint checks, `NewApi` / `UnspecifiedImmutableFlag`.
 
-4K wallpaper decoding carries an `inSampleSize` safety valve: 4K TVs take the full image, 1080p old panels auto downsample, preventing OOM.
+4K wallpaper decoding has an `inSampleSize` safety valve: 4K TVs take the full image, 1080p old screens automatically downsample, preventing OOM.
 
 ---
 
 ## Interface
 
-In solid-color mode you can cycle through several color schemes; in wallpaper mode text auto-inverts against the wallpaper's brightness.
-The speed-overlay color also auto-switches black/white by wallpaper brightness.
+In solid color mode, you can cycle through several color schemes; in wallpaper mode, text automatically inverts based on the wallpaper's brightness/darkness.
+The network speed floating window's color also automatically switches between black/white based on wallpaper brightness.
+
 
 ---
 
 ## LAN transfer
 
-When there's no USB and no file manager in the car:
+When there is no USB and no file manager in the car:
 
 ```
-Phone and the unit on the same Wi-Fi
-→ open "LAN transfer" on the unit
-→ the screen shows a QR code and http://192.168.x.x:8080
-→ scan the QR or type the address from the phone
-→ pick a file and tap send
+手机和车机连同一个 Wi-Fi
+→ 车机上打开「局域网传输」
+→ 屏幕显示二维码和 http://192.168.x.x:8080
+→ 手机扫码或输地址
+→ 选文件，点发送
 ```
 
-Implemented in pure `ServerSocket`, scanning ports 8080/8081/8088/8888/9090 for the first free one.
+Implemented purely with `ServerSocket`, the port searches for an empty slot in the order 8080/8081/8088/8888/9090.
 
 ---
 
@@ -120,125 +121,125 @@ Implemented in pure `ServerSocket`, scanning ports 8080/8081/8088/8888/9090 for 
 ```
 app/src/main/
 ├── java/com/c/launcher/
-│   ├── MainActivity.java             Home: clock / three pages / wallpaper / Dock
-│   ├── AppAdapter.java               Installed-app list (D-pad navigable)
-│   ├── BaseShellActivity.java        Media-page shared path: import → parse → list → click
-│   ├── MusicShellActivity.java       Music playback (M3U / TXT / JSON playlists)
-│   ├── PlayerActivity.java           Player: speed / seek / UA switch / reconnect on stall
-│   ├── LibraryActivity.java          Favorites + recent plays
-│   ├── PlaylistParser.java          Playlist parsing (no third-party deps)
-│   ├── History.java / Favorites.java Recent plays and favorites (JSON persistence)
-│   ├── ContentFilter.java            Title keyword filter (can be turned off in Settings)
-│   ├── (media extension components)  All content is imported by the user; the app ships and distributes no content source
-│   ├── WPManager.java                Built-in wallpapers + day/night auto + per-panel decoding
-│   ├── CustomWallpapers.java         Custom image wallpapers (up to 3, private directory)
-│   ├── WallpaperSettingsActivity.java Wallpaper picker (thumbnail cards)
-│   ├── ThemeManager.java             Color fallback + text/background color animation
-│   ├── AutoContrast.java             Wallpaper brightness sampling → auto black/white
-│   ├── LangManager.java              In-app Simplified/Traditional switch
-│   ├── WeatherManager.java           IP-based weather (ipwho.is + open-meteo)
-│   ├── SpeedService.java             Foreground service, sampling TrafficStats every second
-│   ├── SpeedOverlay.java             Speed capsule in both bottom corners (auto black/white)
-│   ├── TransferActivity.java         LAN HTTP file receiver + QR code
-│   ├── SetupActivity.java            Default-launcher setup guide (entry from Settings)
-│   ├── GuardianActivity.java         Status check page (home/permissions/network ready?)
-│   ├── SettingsActivity.java         Settings: updates / diagnostics / filter toggle / usage notes
-│   ├── DisclaimerActivity.java       Usage notes (entry from Settings, no first-run pop-up)
-│   ├── UpdateChecker.java            GitHub Releases update check
-│   ├── CrashActivity.java            Crash fallback page (copy logs and send to the author)
-│   ├── CLog.java                     Ring buffer log + diagnostic report
-│   └── Screen.java                   Fullscreen + notch avoidance + system-bar hiding
-├── assets/transfer.html              Phone-side upload page
-└── res/                              Two-locale strings (Simplified / Traditional-TW / Traditional-HK) + layouts
+│   ├── MainActivity.java             桌面主界面：时钟 / 三页 / 壁纸 / Dock
+│   ├── AppAdapter.java               已安装应用列表（D-pad 可导航）
+│   ├── BaseShellActivity.java        影音页公共链路：导入 → 解析 → 列表 → 点击
+│   ├── MusicShellActivity.java       音乐播放（M3U / TXT / JSON 歌单）
+│   ├── PlayerActivity.java           播放器：倍速 / 进度 / 换 UA / 断流重连
+│   ├── LibraryActivity.java          收藏 + 最近播放
+│   ├── PlaylistParser.java           播放列表解析（不依赖第三方库）
+│   ├── History.java / Favorites.java 最近播放与收藏（JSON 持久化）
+│   ├── ContentFilter.java            标题关键词过滤（设置里可关）
+│   ├── （影音扩展组件）               内容均由使用者自行导入，应用不内置、不分发任何内容源
+│   ├── WPManager.java                内置壁纸 + 日夜自动 + 按屏解码
+│   ├── CustomWallpapers.java         自定义图片壁纸（最多 3 张，私有目录）
+│   ├── WallpaperSettingsActivity.java 壁纸选择（缩略图卡片）
+│   ├── ThemeManager.java             配色兜底 + 文字/背景颜色动画
+│   ├── AutoContrast.java             壁纸亮度采样 → 自动黑白
+│   ├── LangManager.java              应用内简/繁切换
+│   ├── WeatherManager.java           IP 定位天气（ipwho.is + open-meteo）
+│   ├── SpeedService.java             前台服务，每秒采样 TrafficStats
+│   ├── SpeedOverlay.java             左右下角网速悬浮胶囊（自动黑白）
+│   ├── TransferActivity.java         局域网 HTTP 文件接收 + 二维码
+│   ├── SetupActivity.java            设默认桌面引导（设置页入口）
+│   ├── GuardianActivity.java         状态体检页（桌面/权限/网络是否就位）
+│   ├── SettingsActivity.java         设置：更新 / 诊断 / 过滤开关 / 使用须知
+│   ├── DisclaimerActivity.java       使用须知（设置页入口，首启不弹）
+│   ├── UpdateChecker.java            GitHub Releases 更新检查
+│   ├── CrashActivity.java            崩溃兜底页（复制日志发给作者）
+│   ├── CLog.java                     环形日志 + 诊断报告
+│   └── Screen.java                   全屏 + 刘海规避 + 系统栏隐藏
+├── assets/transfer.html              手机端上传页面
+└── res/                              简繁两语文案（简/繁台/繁港）+ 布局
 ```
 
 ---
 
-## Tests
+## Testing
 
-`.github/workflows/test.yml` runs on every PR and beta push:
+`.github/workflows/test.yml`: On PR and beta push, two things are automatically run——
 
-- **Robolectric all-component smoke** — every Activity declared in the manifest is launched for real; new screens are covered automatically, plus row-click, media-page four-card routing, page order, two-locale string parity, and locale-switch effectiveness — 40+ cases
-- **lint `NewApi` + `UnspecifiedImmutableFlag`** — blocks minSdk-16 API misuse before merge
+- **Robolectric full-component smoke test**: Reads all Activities from the manifest and launches each one for real; newly added pages are automatically included in coverage; there are also 40+ cases including list row clicks, the four-card routing of the media page, page order, completeness of Simplified/Traditional Chinese text, and effectiveness of language switching
+- **lint `NewApi` + `UnspecifiedImmutableFlag`**: Blocks API misuse below minSdk 16 before merging
 
 ---
 
 ## Roadmap
 
-- ✓ Home skeleton + three pages (Recent / Apps / Media) + app grid
-- ✓ Speed overlay + auto black/white
-- ✓ Built-in 4K wallpapers + day/night auto
+- ✓ Desktop skeleton + three pages (Recent / Apps / Media) + app grid
+- ✓ Network speed floating window + automatic black/white
+- ✓ Built-in 4K wallpapers + day-night auto-switching
 - ✓ LAN transfer + QR code
-- ✓ Simplified/Traditional switch (in-app, follows the system by default)
-- ✓ Live / movies / music playback — player capability provided, content arranged by the user
+- ✓ Simplified/Traditional switching (in-app, following the system by default)
+- ✓ Channel / movie & TV / music playback —— provides player capabilities, content arranged by the user
 - ✓ Custom image wallpapers (up to 3, stored in the app's private directory)
-- ✓ Favorites + recent plays + title filter
+- ✓ Favorites + recently played + title filtering
 - ✓ Update check (GitHub Releases) + crash fallback page
-- ○ Media-page entry and home redesign aligned with v2 (visuals handled elsewhere; the code side is settled at 3 columns)
+- ○ Align the media page entry and homepage redesign with v2 (the visual side is handled by another team; the code side has already converged to a 3-column layout)
 
 ---
 
-## Support
+## Support / Support
 
-If this project gives your old head unit a few more years of life, tips are welcome — the tip code is on the [official site](https://gcy5.cn.mt). **Tips unlock nothing; every feature stays free forever.**
+If this project has helped your old car head unit live a few more years, feel free to tip. The reward code can be found on the [official website](https://gcy5.cn.mt). **Tipping does not unlock any features; all features are forever free.**
 
-**Tips unlock nothing; the tip code is just a static image and no payment SDK is wired up.**
+**Tipping does not unlock any features; the reward code is just a static image and does not connect to any payment SDK.**
 
 ---
 
-## Disclaimer
+## Disclaimer / Disclaimer
 
-**1. Nature of the work.** This app is a free tool completed independently by a personal developer, provided "as is" without any express or implied warranty, including but not limited to warranties of merchantability, fitness for a particular purpose, and non-infringement. Use of this app is at the user's own risk; to the fullest extent permitted by law, the author is not liable for any direct, indirect, incidental, special, or consequential damages arising from or related to the use or inability to use this app.
+**1. Nature of the work.** This application is a free tool independently completed by a personal developer, provided on an "as is" basis, without any express or implied warranties, including but not limited to warranties of merchantability, fitness for a particular purpose, and non-infringement. The risk of using this application is borne by the user; to the maximum extent permitted by law, the author shall not be liable for any direct, indirect, incidental, special, or consequential damages arising from or unable to use this application.
 
-**2. Content and player.** The app ships and distributes no content; the media page is only a player entry. Whatever is played is imported by the user and is the user's responsibility — follow the laws and regulations of your location.
+**2. Content and player.** This application does not build in or distribute any content; the media page is only a player entry, and the played content is imported by the user and borne by the user; please comply with the laws and regulations of your location.
 
-**3. Third-party names.** This app has no affiliation, authorization, or partnership with any content platform, rights holder, or device vendor; all trademarks and names referenced belong to their respective owners.
+**3. Third-party names.** This application has no affiliation, authorization, or cooperation with any content platform, rights holder, or device manufacturer; the trademarks and names involved belong to their respective rights holders.
 
-**4. Source and license.** The source is public in this repo under [CC BY-NC-ND 4.0](LICENSE); the APK is free and no payment SDK is wired up.
+**4. Source code and license.** The source code is public in this repository, licensed under [CC BY-NC-ND 4.0](LICENSE); the APK is free of charge and does not connect to any payment SDK.
 
 ---
 
 ## How this was built
 
-This is a personal project, technically driven by large models and cloud platforms, developed in three collaborative stages.
+This project is a personal work, **technology-driven** by large models and cloud platforms, with development completed in three stages of collaboration.
 
-**1. Origins and classic themes · DeepSeek**
+**1. Startup and classic themes · DeepSeek**
 
-CDesk began with **DeepSeek**: the project skeleton, core architecture, and a series of classic themes including "Whale" were all built with DeepSeek's help. These classic themes remain the visual foundation of the product, carried forward across versions.
+The construction of C桌面 began with **DeepSeek**: the project skeleton, core architecture, and a series of classic themes including "Whale" were all completed with the assistance of DeepSeek. These classic themes, as the base of the product's visual identity, have been fully preserved and continue to be used as the version evolves.
 
-**2. Current interface · Qwen 4**
+**2. Current interface · 千问4**
 
-The current UI was rewritten with **Qwen 4**, keeping functionality connected to the classic themes and unifying the visual style in this stage.
+The current UI interface was rewritten by **千问4**, with functions remaining connected to the classic themes; the visual style was unified during this stage.
 
-**3. Ongoing iteration · Cloud collaboration**
+**3. Subsequent iteration · Cloud collaboration**
 
-The subsequent code completion and continuous development are supported by **MonkeyCode** and the **iFLYTEK Spark MaaS platform**, used for code generation, review, and multi-round iteration.
+The subsequent code completion and continuous development are collaboratively supported by the cloud-based **MonkeyCode** and **讯飞星辰 MaaS 平台**, used for code generation, review, and multiple rounds of iteration.
 
-To try the same development workflow, see MonkeyCode's official site: [https://monkeycode-ai.com](https://monkeycode-ai.com)
+To experience the same development workflow, you can visit the MonkeyCode official website to learn more: [https://monkeycode-ai.com](https://monkeycode-ai.com)
 
-Product judgment, trade-offs, and release are the author's own. The platforms above are development-assistant tools; this app is not their official product and carries no endorsement or co-branding from them.
+Product judgment, trade-offs, and releases are the responsibility of the author. The above platforms are development assistance tools; this application is not their official product, nor has it received their endorsement or joint attribution.
 
 ### Services & assets
 
-| Item | Notes |
+| Item | Description |
 |---|---|
-| Origin build | [DeepSeek](https://deepseek.com) (project skeleton and classic themes, including Whale) |
-| Interface UI | [Qwen 4](https://qwen.com) (current interface rewrite) |
-| Cloud collaboration | MonkeyCode · iFLYTEK Spark MaaS platform (follow-up code completion and iteration) |
-| Wallpapers / UI | Wallpaper UI fully AI-generated; 4K versions can be collected from 「韭菜超先生」 |
-| Color reference | Tailwind CSS v4 official palette (MIT), color values converted to sRGB via OKLab |
-| QR code | ZXing core (Apache 2.0), pure Java, no native libs |
+| Startup build | [DeepSeek](https://deepseek.com) (project skeleton and classic themes, including Whale) |
+| Interface UI | [千问4](https://qwen.com) (current interface rewrite) |
+| Cloud collaboration | MonkeyCode · 讯飞星辰 MaaS 平台 (subsequent code completion and iteration) |
+| Wallpapers / UI | Wallpaper UI all generated by AI; 4K versions can be obtained from "韭菜超先生" |
+| Color reference | Tailwind CSS v4 official color palette (MIT), color values converted to sRGB via OKLab |
+| QR code | ZXing core (Apache 2.0), pure Java, no native libraries |
 
 ---
 
 <p align="center">
-  <img src="assets/icon-512.png" width="72" alt="CDesk logo">
+  <img src="assets/icon-512.png" width="72" alt="C桌面 logo">
 </p>
 
 <p align="center">
-  <img src="https://img.shields.io/badge/Origin-DeepSeek-4D6BFE?style=flat-square&logo=deepseek&logoColor=white">
-  <img src="https://img.shields.io/badge/UI-Qwen4-615aff?style=flat-square">
-  <img src="https://img.shields.io/badge/Cloud-MonkeyCode·iFLYTEKSparkMaaS-2EA8FF?style=flat-square">
+  <img src="https://img.shields.io/badge/起步构建-DeepSeek-4D6BFE?style=flat-square&logo=deepseek&logoColor=white">
+  <img src="https://img.shields.io/badge/界面UI-千问4-615aff?style=flat-square">
+  <img src="https://img.shields.io/badge/云端协作-MonkeyCode·讯飞星辰MaaS-2EA8FF?style=flat-square">
 </p>
 
 ## License
