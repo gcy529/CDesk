@@ -105,7 +105,7 @@ public class MainActivity extends Activity {
         Screen.apply(this);
         getWindow().setFlags(WindowManager.LayoutParams.FLAG_FULLSCREEN,
                 WindowManager.LayoutParams.FLAG_FULLSCREEN);
-        // 桌面形态：标准版 / TVV 版（左右悬浮高德/音乐）。设置里切换，切换后重建即生效
+        // 桌面形态：标准版 / tv版（左右悬浮高德/音乐）。设置里切换，切换后重建即生效
         boolean tvvMode = DesktopForm.get(this) == DesktopForm.TVV;
         setContentView(tvvMode ? R.layout.activity_main_tvv : R.layout.activity_main);
         if (tvvMode) wireTvvCards();
@@ -926,9 +926,9 @@ public class MainActivity extends Activity {
         return (int) (v * getResources().getDisplayMetrics().density + 0.5f);
     }
 
-    // ---------- TVV 版：左右悬浮卡片接入 ----------
+    // ---------- tv版：左右悬浮卡片接入 ----------
 
-    /** 接入 TVV 版左右悬浮卡片：左侧高德、右侧音乐，点一下拉起已装 App */
+    /** 接入 tv版左右悬浮卡片：左侧高德、右侧音乐，点一下拉起已装 App */
     private void wireTvvCards() {
         View cardAmap = findViewById(R.id.cardAmap);
         if (cardAmap != null) {

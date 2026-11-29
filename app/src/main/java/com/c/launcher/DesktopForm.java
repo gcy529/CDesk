@@ -4,7 +4,7 @@ import android.content.Context;
 import android.content.SharedPreferences;
 
 /**
- * 桌面形态：标准（车机/平板/手机）或 TVV（电视/遥控器，左右悬浮高德/音乐）。
+ * 桌面形态：标准（车机/平板/手机）或 tv版（电视/遥控器，左右悬浮高德/音乐）。
  * 设置页可手动切换，切换后桌面重建即生效。
  */
 public class DesktopForm {

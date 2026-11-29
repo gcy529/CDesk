@@ -290,10 +290,10 @@
     <string name="guardian_perf_unknown">未知</string>
     <string name="guardian_perf_close">关闭</string>
     <string name="hub_label">互联遥控</string>
-    <!-- TVV 版桌面形态：左右悬浮卡片 -->
+    <!-- tv版桌面形态：左右悬浮卡片 -->
     <string name="form_standard">标准形态</string>
-    <string name="form_tvv">TVV 形态</string>
-    <string name="form_hint">桌面形态：标准（车机/平板）或 TVV（电视/遥控器，左右悬浮高德/音乐）</string>
+    <string name="form_tvv">tv版 形态</string>
+    <string name="form_hint">桌面形态：标准（车机/平板）或 tv版（电视/遥控器，左右悬浮高德/音乐）</string>
     <string name="amap_label">高德</string>
     <string name="amap_hint">点一下打开</string>
     <string name="music_label">音乐</string>

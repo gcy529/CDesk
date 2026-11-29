@@ -1,5 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- TVV 版桌面布局（电视 / 遥控器场景）：与车机 DV 版（activity_main.xml）并存，
+<!-- tv版桌面布局（电视 / 遥控器场景）：与车机 DV 版（activity_main.xml）并存，
      MainActivity 按设置里的「桌面形态」选布局。
      特点：
       1. 全遥控器操作：方向键上下左右导航（复用 MainActivity 的 onKey 翻页逻辑）。
@@ -199,7 +199,7 @@
             android:listSelector="@android:color/transparent" />
     </LinearLayout>
 
-    <!-- ============ TVV 专属：左右悬浮卡片 ============ -->
+    <!-- ============ tv版 专属：左右悬浮卡片 ============ -->
 
     <!-- 左侧悬浮：高德入口。聚焦点一下拉起已装高德 App。
          layout_gravity 固定左侧，不占 contentMain 布局，不抢中间网格焦点。 -->
