@@ -30,6 +30,60 @@
   "u": "http://ngcdn001.cnr.cn/live/dszs/index.m3u8"
  },
  {
+  "n": "深圳飞扬971",
+  "c": "cn",
+  "s": "深圳 · 综合",
+  "u": "https://lhttp.qtfm.cn/live/1271/64k.mp3"
+ },
+ {
+  "n": "AsiaFM HD音乐台",
+  "c": "cn",
+  "s": "亚洲 · 音乐",
+  "u": "https://lhttp.qtfm.cn/live/15318341/64k.mp3"
+ },
+ {
+  "n": "深圳私家车94.2",
+  "c": "cn",
+  "s": "深圳 · 交通",
+  "u": "https://lhttp.qtfm.cn/live/1273/64k.mp3"
+ },
+ {
+  "n": "深圳交通106.2",
+  "c": "cn",
+  "s": "深圳 · 交通",
+  "u": "https://lhttp.qtfm.cn/live/1286/64k.mp3"
+ },
+ {
+  "n": "青海交通音乐97.2",
+  "c": "cn",
+  "s": "青海 · 交通音乐",
+  "u": "http://lhttp.qtfm.cn/live/5009/64k.mp3"
+ },
+ {
+  "n": "西宁新闻95.6",
+  "c": "cn",
+  "s": "西宁 · 新闻",
+  "u": "http://lhttp.qtfm.cn/live/5022282/64k.mp3"
+ },
+ {
+  "n": "嘉兴对农88.2",
+  "c": "cn",
+  "s": "嘉兴 · 对农",
+  "u": "https://lhttp-hw.qtfm.cn/live/1136/64k.mp3"
+ },
+ {
+  "n": "青海经济90.3",
+  "c": "cn",
+  "s": "青海 · 经济生活",
+  "u": "http://lhttp.qtfm.cn/live/5008/64k.mp3"
+ },
+ {
+  "n": "西宁交通104.3",
+  "c": "cn",
+  "s": "西宁 · 交通文艺",
+  "u": "http://lhttp.qtfm.cn/live/5022283/64k.mp3"
+ },
+ {
   "n": "Groove Salad",
   "c": "intl",
   "s": "SomaFM · 电子",
