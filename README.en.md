@@ -2,7 +2,7 @@
 
 # C桌面·全功能版 / CDesk Pro
 
-[中文](README.md) | [English](README.en.md)
+[中文](README.md) | [English](README.en.md) | [繁體](README.zh-TW.md)
 
 > **C = Car · Clean · Cheap**
 > A clean home screen for old car head units, TV boxes, and Android TV. No ads, no recommendation feeds.
