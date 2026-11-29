@@ -1,0 +1,412 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- tv多窗口调试形态布局（tvv 的扩展子模式）：
+    复用 tvv 基础布局（全遥控器操作、左右悬浮入口卡），
+    内容区（原应用网格区）替换为双窗口面板：
+      左右两个应用窗口，方向键左右切换显示哪个窗口，
+      遥控器场景无拖拽，按键切换为自然交互，用于调试时双窗口对照查看。
+    不占 tvv 现有布局，独立布局文件，不破坏 tvv 形态。 -->
+<FrameLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent">
+
+    <ImageView
+        android:id="@+id/ivWallpaper"
+        android:layout_width="match_parent"
+        android:layout_height="match_parent"
+        android:scaleType="centerCrop"
+        android:contentDescription="@string/wallpaper" />
+
+    <View
+        android:id="@+id/bgTop"
+        android:layout_width="match_parent"
+        android:layout_height="match_parent" />
+    <View
+        android:id="@+id/bgBottom"
+        android:layout_width="match_parent"
+        android:layout_height="match_parent"
+        android:alpha="0.55" />
+
+    <LinearLayout
+        android:id="@+id/contentMain"
+        android:layout_width="match_parent"
+        android:layout_height="match_parent"
+        android:orientation="vertical"
+        android:paddingLeft="48dp"
+        android:paddingRight="48dp"
+        android:paddingTop="16dp"
+        android:paddingBottom="20dp">
+
+        <!-- 顶部滚动条 -->
+        <LinearLayout
+            android:id="@+id/barTop"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginBottom="10dp"
+            android:orientation="horizontal"
+            android:gravity="center_vertical"
+            android:background="@drawable/bg_dock"
+            android:paddingLeft="14dp"
+            android:paddingRight="14dp"
+            android:paddingTop="7dp"
+            android:paddingBottom="7dp">
+
+            <TextView
+                android:id="@+id/tvTicker"
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                android:layout_weight="1"
+                android:singleLine="true"
+                android:ellipsize="marquee"
+                android:marqueeRepeatLimit="marquee_forever"
+                android:focusable="false"
+                android:focusableInTouchMode="false"
+                android:textSize="13sp"
+                android:textColor="@color/text_legacy_3"
+                android:text="@string/ticker_text" />
+
+            <TextView
+                android:id="@+id/tvVersion"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginLeft="12dp"
+                android:singleLine="true"
+                android:text="@string/app_version"
+                android:textSize="12sp"
+                android:textColor="@color/text_legacy_4" />
+        </LinearLayout>
+
+        <!-- 顶栏：时间/日期/天气 + 徽章 -->
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:orientation="horizontal"
+            android:gravity="center_vertical">
+
+            <LinearLayout
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                android:layout_weight="1"
+                android:orientation="vertical"
+                android:background="@drawable/bg_dock"
+                android:paddingLeft="16dp"
+                android:paddingRight="20dp"
+                android:paddingTop="10dp"
+                android:paddingBottom="12dp">
+
+                <TextView
+                    android:id="@+id/tvClock"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:text="12:00"
+                    android:textSize="28sp"
+                    android:textStyle="bold"
+                    android:includeFontPadding="false"
+                    android:textColor="@color/accent_text" />
+
+                <TextView
+                    android:id="@+id/tvDate"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="2dp"
+                    android:text="2026-11-07  Saturday"
+                    android:textSize="13sp"
+                    android:textColor="@color/text_legacy_1" />
+
+                <TextView
+                    android:id="@+id/tvWeather"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="4dp"
+                    android:singleLine="true"
+                    android:textSize="12sp"
+                    android:textColor="@color/text_legacy_1" />
+            </LinearLayout>
+
+            <LinearLayout
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:orientation="vertical"
+                android:gravity="end"
+                android:background="@drawable/bg_dock"
+                android:paddingLeft="16dp"
+                android:paddingRight="16dp"
+                android:paddingTop="10dp"
+                android:paddingBottom="12dp">
+
+                <TextView
+                    android:id="@+id/tvBadge"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:text="@string/theme_dark"
+                    android:textSize="13sp"
+                    android:textColor="@color/accent_text" />
+
+                <TextView
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="2dp"
+                    android:text="@string/desk_hint"
+                    android:textSize="11sp"
+                    android:textColor="@color/text_legacy_2" />
+            </LinearLayout>
+        </LinearLayout>
+
+        <!-- 翻页指示 -->
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="14dp"
+            android:orientation="vertical"
+            android:gravity="center"
+            android:background="@drawable/bg_dock"
+            android:paddingLeft="18dp"
+            android:paddingRight="18dp"
+            android:paddingTop="8dp"
+            android:paddingBottom="8dp">
+
+            <TextView
+                android:id="@+id/tvPageTitle"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:text="@string/page_apps"
+                android:textSize="16sp"
+                android:textStyle="bold"
+                android:textColor="@color/text_primary" />
+
+            <TextView
+                android:id="@+id/tvPageDots"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="3dp"
+                android:text="● ○"
+                android:textSize="9sp"
+                android:textColor="@color/accent_text" />
+        </LinearLayout>
+
+        <!-- 空页提示 -->
+        <TextView
+            android:id="@+id/tvPageHint"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="10dp"
+            android:textSize="13sp"
+            android:textColor="@color/text_legacy_2"
+            android:visibility="gone" />
+
+        <!-- ============ tv多窗口：双窗口面板（方向键左右切换显示） ============ -->
+
+        <LinearLayout
+            android:id="@+id/tvMultiWindow"
+            android:layout_width="match_parent"
+            android:layout_height="0dp"
+            android:layout_marginTop="12dp"
+            android:layout_weight="1"
+            android:orientation="horizontal"
+            android:gravity="center_vertical"
+            android:background="@drawable/bg_dock">
+
+            <!-- 窗口1容器：可切换显示 -->
+            <FrameLayout
+                android:id="@+id/tvMultiWin1"
+                android:layout_width="0dp"
+                android:layout_height="0dp"
+                android:layout_weight="1"
+                android:background="@drawable/bg_dock_item"
+                android:focusable="false"
+                android:focusableInTouchMode="false">
+
+                <TextView
+                    android:id="@+id/tvMultiWin1Title"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:layout_margin="12dp"
+                    android:textSize="15sp"
+                    android:textStyle="bold"
+                    android:textColor="@color/text_legacy_1"
+                    android:text="@string/tv_multi_win1_label" />
+            </FrameLayout>
+
+            <!-- 窗口2容器：可切换显示 -->
+            <FrameLayout
+                android:id="@+id/tvMultiWin2"
+                android:layout_width="0dp"
+                android:layout_height="0dp"
+                android:layout_weight="1"
+                android:background="@drawable/bg_dock_item"
+                android:focusable="false"
+                android:focusableInTouchMode="false">
+
+                <TextView
+                    android:id="@+id/tvMultiWin2Title"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:layout_margin="12dp"
+                    android:textSize="15sp"
+                    android:textStyle="bold"
+                    android:textColor="@color/text_legacy_1"
+                    android:text="@string/tv_multi_win2_label" />
+            </FrameLayout>
+
+            <!-- 左右切换按钮：方向键触发切换 -->
+            <View
+                android:id="@+id/ivMultiToggleL"
+                android:layout_width="64dp"
+                android:layout_height="wrap_content"
+                android:layout_gravity="center_vertical"
+                android:background="@drawable/bg_dock_item"
+                android:clickable="true"
+                android:focusable="true"
+                android:focusableInTouchMode="true">
+
+                <TextView
+                    android:id="@+id/tvMultiToggleLText"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:layout_gravity="center"
+                    android:text="@string/tv_multi_toggle_l"
+                    android:textSize="14sp"
+                    android:textColor="@color/accent_text" />
+            </View>
+
+            <View
+                android:id="@+id/ivMultiToggleR"
+                android:layout_width="64dp"
+                android:layout_height="wrap_content"
+                android:layout_gravity="center_vertical"
+                android:background="@drawable/bg_dock_item"
+                android:clickable="true"
+                android:focusable="true"
+                android:focusableInTouchMode="true">
+
+                <TextView
+                    android:id="@+id/tvMultiToggleRText"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:layout_gravity="center"
+                    android:text="@string/tv_multi_toggle_r"
+                    android:textSize="14sp"
+                    android:textColor="@color/accent_text" />
+            </View>
+        </LinearLayout>
+    </LinearLayout>
+
+    <!-- ============ tv版 专属：左右悬浮卡片（与 tvv 一致，多窗口形态保留入口） ============ -->
+
+    <LinearLayout
+        android:id="@+id/cardAmap"
+        android:layout_width="128dp"
+        android:layout_height="wrap_content"
+        android:layout_gravity="left|center_vertical"
+        android:layout_marginLeft="16dp"
+        android:orientation="vertical"
+        android:gravity="center_horizontal"
+        android:padding="12dp"
+        android:focusable="true"
+        android:focusableInTouchMode="true"
+        android:clickable="true"
+        android:background="@drawable/bg_dock_item">
+
+        <ImageView
+            android:id="@+id/ivAmapIcon"
+            android:layout_width="56dp"
+            android:layout_height="56dp"
+            android:layout_gravity="center_horizontal"
+            android:scaleType="fitCenter"
+            android:src="@android:drawable/ic_dialog_map"
+            android:contentDescription="@string/amap_label" />
+
+        <TextView
+            android:id="@+id/tvAmapLabel"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="8dp"
+            android:gravity="center"
+            android:singleLine="true"
+            android:textSize="15sp"
+            android:textStyle="bold"
+            android:textColor="@color/text_legacy_1"
+            android:text="@string/amap_label" />
+
+        <TextView
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="3dp"
+            android:gravity="center"
+            android:singleLine="true"
+            android:textSize="11sp"
+            android:textColor="@color/text_legacy_2"
+            android:text="@string/amap_hint" />
+    </LinearLayout>
+
+    <LinearLayout
+        android:id="@+id/cardMusic"
+        android:layout_width="128dp"
+        android:layout_height="wrap_content"
+        android:layout_gravity="right|center_vertical"
+        android:layout_marginRight="16dp"
+        android:orientation="vertical"
+        android:gravity="center_horizontal"
+        android:padding="12dp"
+        android:focusable="true"
+        android:focusableInTouchMode="true"
+        android:clickable="true"
+        android:background="@drawable/bg_dock_item">
+
+        <ImageView
+            android:id="@+id/ivMusicIcon"
+            android:layout_width="56dp"
+            android:layout_height="56dp"
+            android:layout_gravity="center_horizontal"
+            android:scaleType="fitCenter"
+            android:src="@android:drawable/ic_menu_more"
+            android:contentDescription="@string/music_label" />
+
+        <TextView
+            android:id="@+id/tvMusicLabel"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="8dp"
+            android:gravity="center"
+            android:singleLine="true"
+            android:textSize="15sp"
+            android:textStyle="bold"
+            android:textColor="@color/text_legacy_1"
+            android:text="@string/music_label" />
+
+        <TextView
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="3dp"
+            android:gravity="center"
+            android:singleLine="true"
+            android:textSize="11sp"
+            android:textColor="@color/text_legacy_2"
+            android:text="@string/music_hint" />
+    </LinearLayout>
+
+    <!-- 左下：下载角标；右下：上传角标 -->
+    <LinearLayout
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:layout_gravity="left|bottom"
+        android:layout_marginLeft="48dp"
+        android:layout_marginBottom="24dp"
+        android:orientation="vertical">
+
+        <ImageView
+            android:id="@+id/ivStatusDown"
+            android:layout_width="24dp"
+            android:layout_height="24dp"
+            android:src="@android:drawable/stat_sys_download"
+            android:alpha="0.6"
+            android:contentDescription="@string/status_downloading" />
+    </LinearLayout>
+
+    <ImageView
+        android:id="@+id/ivStatusUp"
+        android:layout_width="24dp"
+        android:layout_height="24dp"
+        android:src="@android:drawable/stat_sys_upload"
+        android:alpha="0.6"
+        android:contentDescription="@string/status_uploading" />
+</FrameLayout>

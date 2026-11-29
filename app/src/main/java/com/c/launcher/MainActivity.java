@@ -115,9 +115,10 @@ public class MainActivity extends Activity {
         Screen.apply(this);
         getWindow().setFlags(WindowManager.LayoutParams.FLAG_FULLSCREEN,
                 WindowManager.LayoutParams.FLAG_FULLSCREEN);
-        // 桌面形态：标准版 / tv版 / 分屏（左地图右音乐）/ 导航（地图铺满整屏）
+        // 桌面形态：标准版 / tv版 / 分屏（左地图右音乐）/ 导航（地图铺满整屏）/ tv多窗口（tvv扩展，双窗口调试）
         int form = DesktopForm.get(this);
         boolean tvvMode = form == DesktopForm.TVV;
+        boolean tvmultiMode = form == DesktopForm.TV_MULTI;
         splitMode = form == DesktopForm.SPLIT;
         navMode = form == DesktopForm.NAV;
         if (splitMode) {
@@ -134,8 +135,9 @@ public class MainActivity extends Activity {
             setupNav();
             return;
         }
-        setContentView(tvvMode ? R.layout.activity_main_tvv : R.layout.activity_main);
+        setContentView(tvvMode ? R.layout.activity_main_tvv : tvmultiMode ? R.layout.activity_main_tv_multi : R.layout.activity_main);
         if (tvvMode) wireTvvCards();
+        if (tvmultiMode) wireTvMultiWindow();
         // 按屏宽自适应：右侧留白 + 应用列数，小屏不再把应用挤没
         fitContentLayout();
         // 切语言会把 Activity 重建一遍，之前每次都掉回「应用」页。
@@ -1001,7 +1003,47 @@ public class MainActivity extends Activity {
         }
     }
 
-    /** 按包名拉起已装 App；未装返回 false（不弹提示，由调用方决定） */
+    // ---------- tv多窗口：双窗口切换接线 ----------
+
+    /** tv多窗口调试形态接线：双窗口面板，触控点左右按钮切窗口为主，遥控方向键辅助切换。
+     *  切换状态存 SharedPreferences，重建后保留。tv场景触控为主，点击切换是主交互。 */
+    private void wireTvMultiWindow() {
+        // 左切换按钮：点一下把窗口2切到显示（窗口1←窗口2），再点切回窗口1
+        View lvToggleL = findViewById(R.id.ivMultiToggleL);
+        if (lvToggleL != null) {
+            lvToggleL.setOnClickListener(new View.OnClickListener() {
+                @Override public void onClick(View v) {
+                    tvMultiNextWindow(-1);
+                }
+            });
+        }
+        // 右切换按钮：点一下把窗口1切到显示
+        View rvToggleR = findViewById(R.id.ivMultiToggleR);
+        if (rvToggleR != null) {
+            rvToggleR.setOnClickListener(new View.OnClickListener() {
+                @Override public void onClick(View v) {
+                    tvMultiNextWindow(1);
+                }
+            });
+        }
+        // tv多窗口切换按钮：触控点左右按钮切窗口，为主交互；tv场景遥控方向键辅助很少，不接键盘切换
+    }
+
+    /** tv多窗口切换窗口：0=窗口1显示，1=窗口2显示 */
+    private void tvMultiNextWindow(int delta) {
+        int current = getSharedPreferences("cdesk_core", MODE_PRIVATE).getInt("tv_multi_window", 0);
+        int next = (current + delta + 2) % 2;
+        // 切换容器与标题
+        View win1 = findViewById(R.id.tvMultiWin1);
+        View win2 = findViewById(R.id.tvMultiWin2);
+        TextView t1 = findViewById(R.id.tvMultiWin1Title);
+        TextView t2 = findViewById(R.id.tvMultiWin2Title);
+        if (win1 != null) win1.setVisibility(next == 0 ? View.VISIBLE : View.GONE);
+        if (win2 != null) win2.setVisibility(next == 1 ? View.VISIBLE : View.GONE);
+        if (t1 != null) t1.setText(next == 0 ? R.string.tv_multi_win1_label : R.string.tv_multi_win2_label);
+        if (t2 != null) t2.setText(next == 0 ? R.string.tv_multi_win2_label : R.string.tv_multi_win1_label);
+        getSharedPreferences("cdesk_core", MODE_PRIVATE).edit().putInt("tv_multi_window", next).commit();
+    }
     private boolean launchByPackage(String pkg) {
         Intent intent = getPackageManager().getLaunchIntentForPackage(pkg);
         if (intent != null) {

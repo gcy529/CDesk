@@ -200,7 +200,6 @@
     <string name="settings_orient_landscape">桌面朝向：固定横屏（车机默认）</string>
 
     <!-- 导航桌面形态（地图铺满整屏）文案 -->
-    <string name="form_nav">导航桌面</string>
     <string name="nav_title">导航</string>
     <string name="nav_city">北京</string>
     <string name="nav_weather">晴 12°</string>
@@ -312,6 +311,13 @@
     <string name="form_standard">标准形态</string>
     <string name="form_tvv">tv版 形态</string>
     <string name="form_split">分屏形态</string>
+    <string name="form_nav">导航桌面</string>
+    <string name="form_tv_multi">tv多窗口 形态</string>
+    <!-- tv多窗口：双窗口面板文案 -->
+    <string name="tv_multi_win1_label">窗口1</string>
+    <string name="tv_multi_win2_label">窗口2</string>
+    <string name="tv_multi_toggle_l">← 切换窗口</string>
+    <string name="tv_multi_toggle_r">→ 切换窗口</string>
     <string name="split_map_desc">地图</string>
     <string name="split_nav_open">打开高德导航</string>
     <string name="split_nav_sub">地图只读，导航在高德里走</string>

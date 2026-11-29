@@ -19,6 +19,9 @@ public class DesktopForm {
     public static final int SPLIT = 2;
     /** 导航：地图铺满整屏。新增于 0.3.6.6，对应「桌面就是地图」需求。 */
     public static final int NAV = 3;
+    /** tv多窗口调试形态（tvv 的扩展子模式）：复用 tvv 布局，内容区加双窗口面板，
+     *  方向键左右切窗口（tv 无拖拽，按键切换为自然交互）。新增于 tv多窗口需求。 */
+    public static final int TV_MULTI = 4;
 
     private static final String PREFS = "cdesk_form";
     private static final String KEY_FORM = "form";
@@ -43,16 +46,18 @@ public class DesktopForm {
     public static String label(Context c, int form) {
         if (form == NAV) return c.getString(R.string.form_nav);
         if (form == SPLIT) return c.getString(R.string.form_split);
+        if (form == TV_MULTI) return c.getString(R.string.form_tv_multi);
         if (form == TVV) return c.getString(R.string.form_tvv);
         return c.getString(R.string.form_standard);
     }
 
-    /** 循环切换：标准 → tv版 → 分屏 → 导航 → 标准。 */
+    /** 循环切换：标准 → tv版 → 分屏 → 导航 → tv多窗口 → 标准。 */
     public static int next(int form) {
         switch (form) {
             case STANDARD: return TVV;
             case TVV: return SPLIT;
             case SPLIT: return NAV;
+            case NAV: return TV_MULTI;
             default: return STANDARD;
         }
     }
