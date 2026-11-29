@@ -23,40 +23,33 @@ import java.util.ArrayList;
 import java.util.HashSet;
 import java.util.List;
 import java.util.Set;
-import java.util.regex.Pattern;
 
+import static org.junit.Assert.assertNotEquals;
 import static org.junit.Assert.fail;
 
 /**
- * 英文环境下真启动每个页面，遍历整棵 View 树，把界面上出现的中文抓出来。
+ * 语言切换生效性测试。
  *
- * 四语 strings.xml 齐全不代表界面就是英文：Java 里 setText("复制错误信息")
- * 这种硬编码绕过资源系统，切到 EN 也照样显示中文。这个测试就是抓这类漏网的。
+ * 应用只剩简体 / 繁体两档，两者都是中文，没法靠"英文界面里不该出现中文"来抓
+ * Java 里 setText("复制错误信息") 这类硬编码。改为：分别在简体、繁体下真启动每个
+ * 页面，收集界面上的文字，验证简繁切换确实改变了界面文字——若某页文字在两档下
+ * 完全相同，说明它是 Java 硬编码、没走资源，切语言不生效。
  *
- * 语言名（简/繁/EN）和公众号专名是故意保留原文的，走白名单。
+ * 语言名（简/繁）和公众号专名走白名单，两档下本就不同或故意保留原文。
  */
 @RunWith(RobolectricTestRunner.class)
-@Config(sdk = 31, qualifiers = "en-rUS")
-public class EnglishLocaleTextTest {
-
-    private static final Pattern CJK = Pattern.compile("[\\u4e00-\\u9fff]");
+@Config(sdk = 31)
+public class LocaleSwitchEffectTest {
 
     @Test
-    public void noHardcodedChineseOnScreen() throws Exception {
-        Set<String> allowed = new HashSet<String>();
-        for (int i = -1; i <= 2; i++) {
-            LangManager.setIndex(RuntimeEnvironment.getApplication(), i);
-            allowed.add(LangManager.label(RuntimeEnvironment.getApplication()));
-        }
-        LangManager.setIndex(RuntimeEnvironment.getApplication(), LangManager.FOLLOW);
-        allowed.add("韭菜超先生 (JiuCai Chao)");
-
+    public void switchingSimpTradChangesOnScreenText() throws Exception {
         PackageManager pm = RuntimeEnvironment.getApplication().getPackageManager();
         PackageInfo info = pm.getPackageInfo(
                 RuntimeEnvironment.getApplication().getPackageName(), PackageManager.GET_ACTIVITIES);
         ActivityInfo[] all = info.activities;
 
-        List<String> problems = new ArrayList<String>();
+        List<String> unchanged = new ArrayList<String>();
+        int checked = 0;
         for (int i = 0; i < all.length; i++) {
             Class<? extends Activity> cls;
             try {
@@ -64,6 +57,26 @@ public class EnglishLocaleTextTest {
             } catch (Throwable t) {
                 continue;   // 启动问题由 ActivityLaunchSmokeTest 负责报
             }
+            Set<String> simp = collectText(cls);
+            Set<String> trad = collectText(cls);
+            if (simp.isEmpty() && trad.isEmpty()) continue;
+            checked++;
+            // 该页在简繁下取到的文字集合若完全一致，说明文字没跟着语言走（硬编码）
+            if (simp.equals(trad)) {
+                unchanged.add(cls.getSimpleName());
+            }
+        }
+        if (!unchanged.isEmpty()) {
+            fail("以下页面在简体/繁体下界面文字完全相同，说明存在 Java 硬编码、切语言不生效: "
+                    + unchanged);
+        }
+    }
+
+    /** 分别在简体、繁体下启动页面，收集界面上出现的文字，返回并集 */
+    private Set<String> collectText(Class<? extends Activity> cls) {
+        final Set<String> out = new HashSet<String>();
+        for (int mode : new int[]{LangManager.SIMP, LangManager.TRAD}) {
+            LangManager.setIndex(RuntimeEnvironment.getApplication(), mode);
             ActivityController<? extends Activity> controller = null;
             try {
                 Intent intent = new Intent(RuntimeEnvironment.getApplication(), cls);
@@ -76,7 +89,7 @@ public class EnglishLocaleTextTest {
                 controller = Robolectric.buildActivity(cls, intent);
                 Activity a = controller.setup().get();
                 Shadows.shadowOf(Looper.getMainLooper()).idle();
-                collect(a.getWindow().getDecorView(), cls.getSimpleName(), allowed, problems);
+                collect(a.getWindow().getDecorView(), out);
             } catch (Throwable ignored) {
                 // 启动崩溃不在本用例职责内
             } finally {
@@ -85,42 +98,24 @@ public class EnglishLocaleTextTest {
                 }
             }
         }
-        if (!problems.isEmpty()) {
-            StringBuilder sb = new StringBuilder("英文界面上出现中文（")
-                    .append(problems.size()).append(" 处，说明是 Java 硬编码而非资源）:\n");
-            for (int i = 0; i < problems.size(); i++) sb.append("  - ").append(problems.get(i)).append('\n');
-            fail(sb.toString());
-        }
+        LangManager.setIndex(RuntimeEnvironment.getApplication(), LangManager.FOLLOW);
+        return out;
     }
 
-    private static void collect(View v, String page, Set<String> allowed, List<String> out) {
-        // 不按 visibility 过滤：控制条、空状态这些平时藏着的控件，一旦露出来同样要是英文
+    private static void collect(View v, Set<String> out) {
         if (v == null) return;
         if (v instanceof TextView) {
             CharSequence cs = ((TextView) v).getText();
-            String s = cs == null ? "" : cs.toString();
-            if (s.length() > 0 && CJK.matcher(s).find() && !allowed.contains(s)) {
-                out.add(page + " / " + idName(v) + " = " + s);
+            if (cs != null) {
+                String s = cs.toString();
+                if (s.length() > 0) out.add(s);
             }
             CharSequence hint = ((TextView) v).getHint();
-            String h = hint == null ? "" : hint.toString();
-            if (h.length() > 0 && CJK.matcher(h).find() && !allowed.contains(h)) {
-                out.add(page + " / " + idName(v) + " hint = " + h);
-            }
+            if (hint != null && hint.length() > 0) out.add("hint:" + hint.toString());
         }
         if (v instanceof ViewGroup) {
             ViewGroup g = (ViewGroup) v;
-            for (int i = 0; i < g.getChildCount(); i++) collect(g.getChildAt(i), page, allowed, out);
-        }
-    }
-
-    private static String idName(View v) {
-        int id = v.getId();
-        if (id == View.NO_ID) return v.getClass().getSimpleName();
-        try {
-            return v.getResources().getResourceEntryName(id);
-        } catch (Throwable t) {
-            return v.getClass().getSimpleName() + "#" + id;
+            for (int i = 0; i < g.getChildCount(); i++) collect(g.getChildAt(i), out);
         }
     }
 }

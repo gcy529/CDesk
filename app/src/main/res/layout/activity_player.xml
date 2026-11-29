@@ -196,6 +196,20 @@
                 android:text="\uD83D\uDD13" />
 
             <TextView
+                android:id="@+id/btnQr"
+                android:layout_width="0dp"
+                android:layout_height="64dp"
+                android:layout_weight="0.8"
+                android:layout_marginLeft="12dp"
+                android:gravity="center"
+                android:textSize="20sp"
+                android:textColor="#F8FAFC"
+                android:text="&#128249;"
+                android:background="@drawable/bg_pill"
+                android:focusable="true"
+                android:clickable="true" />
+
+            <TextView
                 android:id="@+id/btnClose"
                 android:layout_width="0dp"
                 android:layout_height="64dp"

@@ -8,7 +8,7 @@ import android.os.Build;
 import java.util.Locale;
 
 /**
- * 应用内语言切换：简 / 繁 / EN / 跟随系统，一个按钮循环。
+ * 应用内语言切换：简 / 繁 / 跟随系统，一个按钮循环。
  *
  * 原理：把 Activity 的 baseContext 包一层带指定 Locale 的 Configuration。
  *  - API 17+ 用 createConfigurationContext（官方推荐，互不影响）
@@ -20,7 +20,6 @@ public final class LangManager {
     public static final int FOLLOW = -1;
     public static final int SIMP = 0;
     public static final int TRAD = 1;
-    public static final int ENG = 2;
 
     private static final String PREFS = "cdesk_lang";
     private static final String KEY = "lang";
@@ -36,31 +35,28 @@ public final class LangManager {
             .edit().putInt(KEY, i).commit();
     }
 
-    /** 循环切换：简 -> 繁 -> EN -> 简（只有三档，点三下回到原点）。
+    /** 循环切换：简 -> 繁 -> 简（只有两档，点两下回到原点）。
      *  跟随系统只是"没设过"的初始状态，不再参与循环。 */
     public static void cycle(Activity a) {
         int i = index(a);
         if (i == FOLLOW) i = SIMP;
         else if (i == SIMP) i = TRAD;
-        else if (i == TRAD) i = ENG;
         else i = SIMP;
         setIndex(a, i);
         a.recreate();
     }
 
-    /** 语言按钮上显示的文字：三项全展示，当前语言高亮，让人一眼知道支持哪三种 */
+    /** 语言按钮上显示的文字：两项全展示，当前语言高亮，让人一眼知道支持哪两种 */
     public static String label(Context c) {
         int i = index(c);
         if (i == FOLLOW) {
             // 跟随系统时不加标记，靠后缀说明
-            return "简·繁·EN";
+            return "简·繁";
         }
         StringBuilder sb = new StringBuilder();
         sb.append(i == SIMP ? "【简】" : "简");
         sb.append(" ");
         sb.append(i == TRAD ? "【繁】" : "繁");
-        sb.append(" ");
-        sb.append(i == ENG ? "【EN】" : "EN");
         return sb.toString();
     }
 
@@ -70,7 +66,6 @@ public final class LangManager {
         Locale loc;
         if (i == SIMP) loc = Locale.SIMPLIFIED_CHINESE;
         else if (i == TRAD) loc = Locale.TAIWAN;
-        else if (i == ENG) loc = Locale.ENGLISH;
         else return base;
 
         if (Build.VERSION.SDK_INT >= 17) {

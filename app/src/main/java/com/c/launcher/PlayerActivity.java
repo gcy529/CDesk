@@ -2,6 +2,7 @@ package com.c.launcher;
 
 import android.app.Activity;
 import android.content.Context;
+import android.content.Intent;
 import android.content.SharedPreferences;
 import android.content.pm.ActivityInfo;
 import android.os.Bundle;
@@ -186,6 +187,13 @@ public class PlayerActivity extends Activity {
         if (btnLockOrient != null) btnLockOrient.setOnClickListener(new View.OnClickListener() {
             @Override public void onClick(View v) { toggleLockOrient(); }
         });
+        View qr = findViewById(R.id.btnQr);
+        if (qr != null) qr.setOnClickListener(new View.OnClickListener() {
+            @Override public void onClick(View v) {
+                // 播放中也能扫码连遥控：直接打开遥控页（遥控页自带二维码与启动逻辑）
+                startActivity(new Intent(PlayerActivity.this, RemoteActivity.class));
+            }
+        });
         View close = findViewById(R.id.btnClose);
         if (close != null) close.setOnClickListener(new View.OnClickListener() {
             @Override public void onClick(View v) { finish(); }
@@ -236,7 +244,7 @@ public class PlayerActivity extends Activity {
         } else {
             ctrlBar.setVisibility(View.VISIBLE);
             ui.removeCallbacks(hideCtrl);
-            ui.postDelayed(hideCtrl, 5000);
+            ui.postDelayed(hideCtrl, 16000L);
         }
     }
 
@@ -431,7 +439,7 @@ public class PlayerActivity extends Activity {
                 long d = player == null ? 0 : player.getDuration();
                 if (seek != null && d > 0 && d < Integer.MAX_VALUE) seek.setMax((int) d);
                 ui.removeCallbacks(hideCtrl);
-                ui.postDelayed(hideCtrl, 4000);
+                ui.postDelayed(hideCtrl, 16000L);
             } else if (state == Player.STATE_BUFFERING) {
                 if (loading != null) loading.setVisibility(View.VISIBLE);
             } else if (state == Player.STATE_ENDED) {
@@ -515,7 +523,7 @@ public class PlayerActivity extends Activity {
         if (ctrlBar == null) return;
         ctrlBar.setVisibility(View.VISIBLE);
         ui.removeCallbacks(hideCtrl);
-        ui.postDelayed(hideCtrl, 5000);
+        ui.postDelayed(hideCtrl, 16000L);
     }
 
     private void releasePlayer() {

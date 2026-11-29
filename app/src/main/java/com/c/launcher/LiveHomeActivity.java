@@ -301,7 +301,8 @@ public class LiveHomeActivity extends Activity {
                         final android.widget.EditText et = new android.widget.EditText(LiveHomeActivity.this);
                         et.setHint(R.string.live_default_channel_hint);
                         et.setSingleLine(true);
-                        et.setText(SourceStore.getLiveDefault(LiveHomeActivity.this));
+                        String curDef = SourceStore.getLiveDefault(LiveHomeActivity.this);
+                        et.setText(curDef.length() == 0 ? "CCTV-1" : curDef);
                         new android.app.AlertDialog.Builder(LiveHomeActivity.this)
                                 .setTitle(R.string.live_default_channel)
                                 .setView(et)

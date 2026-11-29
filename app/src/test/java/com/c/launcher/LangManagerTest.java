@@ -30,7 +30,7 @@ public class LangManagerTest {
 
     @Test
     public void defaultsToFollowSystem() {
-        assertEquals("默认必须跟随系统，否则英文用户开机就是中文",
+        assertEquals("默认必须跟随系统",
                 LangManager.FOLLOW, LangManager.index(app));
     }
 
@@ -41,30 +41,25 @@ public class LangManagerTest {
     }
 
     @Test
-    public void cycleOrder_isFollowSimpTradEngFollow() {
+    public void cycleOrder_isFollowSimpTradFollow() {
         assertEquals(LangManager.FOLLOW, LangManager.index(app));
         LangManager.setIndex(app, next(LangManager.index(app)));
         assertEquals(LangManager.SIMP, LangManager.index(app));
         LangManager.setIndex(app, next(LangManager.index(app)));
         assertEquals(LangManager.TRAD, LangManager.index(app));
         LangManager.setIndex(app, next(LangManager.index(app)));
-        assertEquals(LangManager.ENG, LangManager.index(app));
-        LangManager.setIndex(app, next(LangManager.index(app)));
-        assertEquals(LangManager.FOLLOW, LangManager.index(app));
+        assertEquals(LangManager.SIMP, LangManager.index(app));
     }
 
     /** cycle() 会调 recreate()，单测里没有 Activity 栈，这里只验它写下的序号序列 */
     private static int next(int i) {
         if (i == LangManager.FOLLOW) return LangManager.SIMP;
         if (i == LangManager.SIMP) return LangManager.TRAD;
-        if (i == LangManager.TRAD) return LangManager.ENG;
-        return LangManager.FOLLOW;
+        return LangManager.SIMP;
     }
 
     @Test
     public void explicitLocale_isApplied() {
-        LangManager.setIndex(app, LangManager.ENG);
-        assertEquals(Locale.ENGLISH, LangManager.wrap(app).getResources().getConfiguration().locale);
         LangManager.setIndex(app, LangManager.SIMP);
         assertEquals(Locale.SIMPLIFIED_CHINESE, LangManager.wrap(app).getResources().getConfiguration().locale);
         LangManager.setIndex(app, LangManager.TRAD);
@@ -84,23 +79,21 @@ public class LangManagerTest {
         base.fontScale = 1.3f;
         app.getResources().updateConfiguration(base, app.getResources().getDisplayMetrics());
 
-        LangManager.setIndex(app, LangManager.ENG);
+        LangManager.setIndex(app, LangManager.TRAD);
         Configuration got = LangManager.wrap(app).getResources().getConfiguration();
 
         assertEquals("切语言不能改屏幕密度（车机常自定义 densityDpi）", 320, got.densityDpi);
         assertEquals("切语言不能重置用户的大字体设置", 1.3f, got.fontScale, 0.001f);
-        assertEquals(Locale.ENGLISH, got.locale);
+        assertEquals(Locale.TAIWAN, got.locale);
     }
 
     @Test
     public void label_marksCurrentLanguage() {
         LangManager.setIndex(app, LangManager.FOLLOW);
-        assertEquals("简·繁·EN", LangManager.label(app));
+        assertEquals("简·繁", LangManager.label(app));
         LangManager.setIndex(app, LangManager.SIMP);
-        assertEquals("【简】 繁 EN", LangManager.label(app));
+        assertEquals("【简】 繁", LangManager.label(app));
         LangManager.setIndex(app, LangManager.TRAD);
-        assertEquals("简 【繁】 EN", LangManager.label(app));
-        LangManager.setIndex(app, LangManager.ENG);
-        assertEquals("简 繁 【EN】", LangManager.label(app));
+        assertEquals("简 【繁】", LangManager.label(app));
     }
 }

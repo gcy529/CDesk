@@ -136,7 +136,7 @@ app/src/main/
 │   ├── WallpaperSettingsActivity.java 壁纸选择（缩略图卡片）
 │   ├── ThemeManager.java             配色兜底 + 文字/背景颜色动画
 │   ├── AutoContrast.java             壁纸亮度采样 → 自动黑白
-│   ├── LangManager.java              应用内简/繁/EN 切换
+│   ├── LangManager.java              应用内简/繁切换
 │   ├── WeatherManager.java           IP 定位天气（ipwho.is + open-meteo）
 │   ├── SpeedService.java             前台服务，每秒采样 TrafficStats
 │   ├── SpeedOverlay.java             左右下角网速悬浮胶囊（自动黑白）
@@ -150,7 +150,7 @@ app/src/main/
 │   ├── CLog.java                     环形日志 + 诊断报告
 │   └── Screen.java                   全屏 + 刘海规避 + 系统栏隐藏
 ├── assets/transfer.html              手机端上传页面
-└── res/                              四语文案（简/繁台/繁港/EN）+ 布局
+└── res/                              简繁两语文案（简/繁台/繁港）+ 布局
 ```
 
 ---
@@ -159,7 +159,7 @@ app/src/main/
 
 `.github/workflows/test.yml`：PR 与 beta 推送自动跑两件事——
 
-- **Robolectric 全组件冒烟**：从 manifest 读出所有 Activity 逐个真启动，新增页面自动纳入覆盖；另有列表行点击、影音页四张卡路由、页序、四语文案齐全度、英文界面无残留中文等 40+ 用例
+- **Robolectric 全组件冒烟**：从 manifest 读出所有 Activity 逐个真启动，新增页面自动纳入覆盖；另有列表行点击、影音页四张卡路由、页序、简繁两语文案齐全度、语言切换生效性等 40+ 用例
 - **lint `NewApi` + `UnspecifiedImmutableFlag`**：把 minSdk 16 之下的 API 误用挡在合并前
 
 ---
@@ -170,7 +170,7 @@ app/src/main/
 - ✓ 网速悬浮窗 + 自动黑白
 - ✓ 内置 4K 壁纸 + 日夜自动
 - ✓ 局域网传输 + 二维码
-- ✓ 简繁英切换（应用内，跟随系统为默认）
+- ✓ 简繁切换（应用内，跟随系统为默认）
 - ✓ 频道 / 影视 / 音乐播放 —— 提供播放器能力，内容由用户自行安排
 - ✓ 自定义图片壁纸（最多 3 张，存于应用私有目录）
 - ✓ 收藏 + 最近播放 + 标题过滤

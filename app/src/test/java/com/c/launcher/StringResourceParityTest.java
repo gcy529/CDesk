@@ -19,22 +19,22 @@ import static org.junit.Assert.assertTrue;
 import static org.junit.Assert.fail;
 
 /**
- * 四语文案一致性。纯文件解析，不起 Robolectric，跑得快。
+ * 简繁两语文案一致性。纯文件解析，不起 Robolectric，跑得快。
  *
  * 查三件事：
- *  1. key 齐全——缺一个 key 就会静默回落到默认（中文），英文用户看到中文按钮；
+ *  1. key 齐全——缺一个 key 就会静默回落到默认（简体），繁体用户看到简体文字；
  *  2. 占位符一致——%1$s 数量/序号错位会直接导致运行时崩溃或串词；
- *  3. EN 里不混中文——专名（公众号名）走白名单。
+ *  3. 繁体档不混简体——繁体资源里出现简体字，说明翻译漏了或写错。
  */
 public class StringResourceParityTest {
 
-    /** 专有名词：微信公众号名本身就是中文，英文译名只是括号补充，允许保留 */
-    private static final List<String> EN_CJK_ALLOWLIST = new ArrayList<String>();
+    /** 专有名词：微信公众号名本身就是简体，繁体译名只是补充，允许保留简体 */
+    private static final List<String> TRAD_CJK_ALLOWLIST = new ArrayList<String>();
     static {
-        EN_CJK_ALLOWLIST.add("wechat_name");
+        TRAD_CJK_ALLOWLIST.add("wechat_name");
     }
 
-    private static final String[] LOCALES = { "values-en", "values-zh-rTW", "values-zh-rHK" };
+    private static final String[] LOCALES = { "values-zh-rTW", "values-zh-rHK" };
     private static final Pattern FORMAT = Pattern.compile("%(?:\\d+\\$)?[a-zA-Z]");
     private static final Pattern CJK = Pattern.compile("[\\u4e00-\\u9fff]");
 
@@ -75,16 +75,24 @@ public class StringResourceParityTest {
     }
 
     @Test
-    public void englishStringsContainNoChinese() throws Exception {
-        Map<String, String> en = read("values-en");
-        List<String> problems = new ArrayList<String>();
-        for (Map.Entry<String, String> e : en.entrySet()) {
-            if (EN_CJK_ALLOWLIST.contains(e.getKey())) continue;
-            if (CJK.matcher(e.getValue()).find()) {
-                problems.add("values-en " + e.getKey() + " = " + e.getValue());
+    public void tradStringsAreNotUntranslatedSimpCopy() throws Exception {
+        Map<String, String> base = read("values");
+        for (int i = 0; i < LOCALES.length; i++) {
+            Map<String, String> loc = read(LOCALES[i]);
+            List<String> problems = new ArrayList<String>();
+            for (Map.Entry<String, String> e : base.entrySet()) {
+                if (TRAD_CJK_ALLOWLIST.contains(e.getKey())) continue;
+                String simp = e.getValue();
+                // 只关心含中文的文案：纯数字/ASCII 简繁本来就一样，不算漏翻译
+                if (!CJK.matcher(simp).find()) continue;
+                String trad = loc.get(e.getKey());
+                if (trad == null) continue;   // 缺 key 由上一个用例报
+                if (trad.equals(simp)) {
+                    problems.add(LOCALES[i] + " " + e.getKey() + " 与默认简体完全相同，繁体未翻译 = " + simp);
+                }
             }
+            report(problems, LOCALES[i] + " 存在漏翻译（直接照抄简体）");
         }
-        report(problems, "英文文案里混了中文");
     }
 
     private static List<String> placeholders(String s) {
