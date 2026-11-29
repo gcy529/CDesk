@@ -34,5 +34,5 @@
         android:singleLine="true"
         android:ellipsize="end"
         android:textSize="11sp"
-        android:textColor="#8E9BAE" />
+        android:textColor="@color/text_legacy_2" />
 </LinearLayout>

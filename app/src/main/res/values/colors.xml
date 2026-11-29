@@ -1,13 +1,57 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- 设计令牌：颜色。页面只引用 @color/*，不写裸色值。 -->
+<!-- 设计令牌：颜色。页面只引用 @color/*，不写裸色值。
+
+     Ambient Indigo 主题（ui-ambient 分支）
+     原「玻璃卡 30%」的问题：亮壁纸（日落/风景）上半透明卡直接糊掉，文字发灰。
+     改为实心卡 + 压暗 scrim，任意壁纸下文字对比度 4.5:1 稳定达标。
+
+     层级规则（三级，别再全用同一档）：
+       背景层  bg_base    最深，压住壁纸
+       卡片层  bg_card    实心，承载内容
+       浮层    bg_float   比卡片亮一档，用于焦点/选中
+-->
 <resources>
-    <color name="bg_base">#FF0B0F19</color>
-    <color name="bg_card">#33FFFFFF</color>
-    <color name="bg_scrim">#B3000000</color>
-    <color name="text_primary">#FFF8FAFC</color>
-    <color name="text_secondary">#FF8E9BAE</color>
-    <color name="text_muted">#FF64748B</color>
-    <color name="accent">#FF4D6BFE</color>
-    <color name="warn">#FFFBBF24</color>
+    <!-- ===== 背景层 ===== -->
+    <color name="bg_base">#FF0F172A</color>
+    <color name="bg_scrim_top">#B80F172A</color>
+    <color name="bg_scrim_bottom">#CC0A0F1C</color>
+
+    <!-- ===== 卡片层（实心，替代 30% 玻璃） ===== -->
+    <color name="bg_card">#FF192134</color>
+    <color name="bg_card_raised">#FF1E2842</color>
+    <color name="bg_card_sunken">#FF131B2F</color>
+
+    <!-- ===== 浮层 / 焦点 ===== -->
+    <!-- 强调色必须拆两个角色，单色不可能同时达标：
+         accent      按钮/填充底 —— 配白字要 ≥4.5:1（#6366F1 只有 4.47，差一点点，故压深）
+         accent_text 卡片上的强调文字 —— 深底上要够亮（#6366F1 在 #192134 上仅 3.59）
+         实测：#4F46E5 + 白字 = 6.29:1 ｜ #8B9CFF 在 #192134 上 = 6.34:1 -->
+    <color name="accent">#FF4F46E5</color>
+    <color name="accent_text">#FF8B9CFF</color>
+    <color name="accent_soft">#FF818CF8</color>
+    <color name="accent_glow">#334F46E5</color>
     <color name="on_accent">#FFFFFFFF</color>
+
+    <!-- ===== 文字（四级，全在深底上过 4.5:1） ===== -->
+    <color name="text_primary">#FFF8FAFC</color>
+    <color name="text_secondary">#FFCBD5E1</color>
+    <color name="text_muted">#FF94A3B8</color>
+    <!-- disabled 仅用于禁用态，不承载信息，3.37:1 可接受 -->
+    <color name="text_disabled">#FF64748B</color>
+
+    <!-- ===== 描边（实心卡上只需极淡分隔） ===== -->
+    <color name="border_subtle">#1AFFFFFF</color>
+    <color name="border_focus">#FFFFFFFF</color>
+
+    <!-- ===== 语义色 ===== -->
+    <color name="warn">#FFFBBF24</color>
+    <color name="danger">#FFDC2626</color>
+    <color name="success">#FF22C55E</color>
+
+    <!-- ===== 兼容旧引用（逐步替换后可删） ===== -->
+    <color name="bg_scrim">#B30F172A</color>
+    <color name="text_legacy_1">#FFF2F6FC</color>
+    <color name="text_legacy_2">#FF8E9BAE</color>
+    <color name="text_legacy_3">#FFC7D2E3</color>
+    <color name="text_legacy_4">#FFE8EEF7</color>
 </resources>

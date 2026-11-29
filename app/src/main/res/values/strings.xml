@@ -198,6 +198,23 @@
     <string name="player_cache_mb_label">缓存上限：%1$d MB（循环 128/256/512/1024）</string>
     <string name="settings_orient_auto">桌面朝向：自动（跟传感器）</string>
     <string name="settings_orient_landscape">桌面朝向：固定横屏（车机默认）</string>
+
+    <!-- 导航桌面形态（地图铺满整屏）文案 -->
+    <string name="form_nav">导航桌面</string>
+    <string name="nav_title">导航</string>
+    <string name="nav_city">北京</string>
+    <string name="nav_weather">晴 12°</string>
+    <string name="nav_now">当前位置</string>
+    <string name="nav_route">前方 200 米右转</string>
+    <string name="nav_route_desc">进入 长安街 · 保持右侧两车道</string>
+    <string name="nav_remain">剩余 12.4 公里</string>
+    <string name="nav_time">约 23 分钟</string>
+    <string name="nav_arrival">到达 10:04</string>
+    <string name="nav_open_amap">在高德查导航</string>
+    <string name="nav_open_music">音乐</string>
+    <string name="nav_open_apps">应用</string>
+    <string name="nav_open_amap_hint">未装高德时点击打开系统高德 App</string>
+    <string name="nav_map_desc">导航桌面：地图铺满整屏，点击左下导航卡进入高德查导航</string>
     <string name="settings_orient_portrait">桌面朝向：固定竖屏</string>
     <string name="fav_added">已收藏</string>
     <string name="fav_removed">已取消收藏</string>
@@ -293,7 +310,22 @@
     <!-- tv版桌面形态：左右悬浮卡片 -->
     <string name="form_standard">标准形态</string>
     <string name="form_tvv">tv版 形态</string>
-    <string name="form_hint">桌面形态：标准（车机/平板）或 tv版（电视/遥控器，左右悬浮高德/音乐）</string>
+    <string name="form_split">分屏形态</string>
+    <string name="split_map_desc">地图</string>
+    <string name="split_nav_open">打开高德导航</string>
+    <string name="split_nav_sub">地图只读，导航在高德里走</string>
+    <string name="split_chevron">›</string>
+    <string name="split_now_playing">正在播放</string>
+    <string name="split_nav_sub_missing">未装高德，点一下去装</string>
+    <string name="split_weather_placeholder">北京 · 晴</string>
+    <string name="split_no_track_hint">点左侧键唤起音乐</string>
+    <string name="split_cover_desc">专辑封面</string>
+    <string name="split_no_track">未在播放</string>
+    <string name="split_prev">上一首</string>
+    <string name="split_play">播放 暂停</string>
+    <string name="split_next">下一首</string>
+    <string name="split_open_music">打开音乐 App</string>
+    <string name="form_hint">桌面形态：标准（车机/平板）/ tv版（电视/遥控器，左右悬浮高德/音乐）/ 分屏（左地图右音乐）/ 导航（地图铺满整屏）</string>
     <string name="amap_label">高德</string>
     <string name="amap_hint">点一下打开</string>
     <string name="music_label">音乐</string>

@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- 导航桌面右侧常驻功能入口栏：半透明深色面板，白描边，不抢地图主体。
+     风格对齐高德车机常驻侧栏：半透明浮在地图上，比地图本身亮一档但不会压地图。 -->
+<shape xmlns:android="http://schemas.android.com/apk/res/android"
+    android:shape="rectangle">
+    <corners android:radius="@dimen/radius_md" />
+    <solid android:color="#0A0F1C" />
+    <stroke android:width="1dp" android:color="@color/border_subtle" />
+</shape>

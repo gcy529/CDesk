@@ -31,7 +31,7 @@
             android:paddingRight="18dp"
             android:text="@string/transfer_back"
             android:textSize="@dimen/text_body"
-            android:textColor="@color/accent" />
+            android:textColor="@color/accent_text" />
     </LinearLayout>
 
     <!-- 左：状态 + 地址 + 启停 + 说明；右：二维码 -->
@@ -67,7 +67,7 @@
                 android:textSize="@dimen/text_body"
                 android:textStyle="bold"
                 android:fontFamily="monospace"
-                android:textColor="@color/accent" />
+                android:textColor="@color/accent_text" />
 
             <TextView
                 android:layout_width="match_parent"
@@ -88,7 +88,7 @@
                 android:text="@string/remote_start"
                 android:textSize="@dimen/text_card_title"
                 android:textStyle="bold"
-                android:textColor="@color/accent" />
+                android:textColor="@color/accent_text" />
 
             <CheckBox
                 android:id="@+id/ckRemoteBoot"

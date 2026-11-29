@@ -102,12 +102,12 @@ public class SettingsActivity extends Activity {
             }
         });
 
-        // 桌面形态：标准 / tv版 循环，切换后回桌面即生效
+        // 桌面形态：标准 → tv版 → 分屏，循环切换，回桌面即生效
         btnForm.setText(DesktopForm.label(this, DesktopForm.get(this)));
         btnForm.setOnClickListener(new View.OnClickListener() {
             @Override public void onClick(View v) {
                 int cur = DesktopForm.get(SettingsActivity.this);
-                int next = cur == DesktopForm.STANDARD ? DesktopForm.TVV : DesktopForm.STANDARD;
+                int next = DesktopForm.next(cur);
                 DesktopForm.set(SettingsActivity.this, next);
                 btnForm.setText(DesktopForm.label(SettingsActivity.this, next));
                 CLog.i("desktop form -> " + next);

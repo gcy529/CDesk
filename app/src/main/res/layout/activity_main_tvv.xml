@@ -63,7 +63,7 @@
                 android:focusable="false"
                 android:focusableInTouchMode="false"
                 android:textSize="13sp"
-                android:textColor="#C7D2E3"
+                android:textColor="@color/text_legacy_3"
                 android:text="@string/ticker_text" />
 
             <TextView
@@ -74,7 +74,7 @@
                 android:singleLine="true"
                 android:text="@string/app_version"
                 android:textSize="12sp"
-                android:textColor="#E8EEF7" />
+                android:textColor="@color/text_legacy_4" />
         </LinearLayout>
 
         <!-- 顶栏：时间/日期/天气 + 徽章 -->
@@ -103,7 +103,7 @@
                     android:textSize="28sp"
                     android:textStyle="bold"
                     android:includeFontPadding="false"
-                    android:textColor="#4D6BFE" />
+                    android:textColor="@color/accent_text" />
 
                 <TextView
                     android:id="@+id/tvDate"
@@ -112,7 +112,7 @@
                     android:layout_marginTop="2dp"
                     android:text="2026-11-07  Saturday"
                     android:textSize="13sp"
-                    android:textColor="#F2F6FC" />
+                    android:textColor="@color/text_legacy_1" />
 
                 <TextView
                     android:id="@+id/tvWeather"
@@ -121,14 +121,19 @@
                     android:layout_marginTop="4dp"
                     android:singleLine="true"
                     android:textSize="12sp"
-                    android:textColor="#F2F6FC" />
+                    android:textColor="@color/text_legacy_1" />
             </LinearLayout>
 
             <LinearLayout
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
                 android:orientation="vertical"
-                android:gravity="end">
+                android:gravity="end"
+                android:background="@drawable/bg_dock"
+                android:paddingLeft="16dp"
+                android:paddingRight="16dp"
+                android:paddingTop="10dp"
+                android:paddingBottom="12dp">
 
                 <TextView
                     android:id="@+id/tvBadge"
@@ -136,7 +141,7 @@
                     android:layout_height="wrap_content"
                     android:text="@string/theme_dark"
                     android:textSize="13sp"
-                    android:textColor="#4D6BFE" />
+                    android:textColor="@color/accent_text" />
 
                 <TextView
                     android:layout_width="wrap_content"
@@ -144,7 +149,7 @@
                     android:layout_marginTop="2dp"
                     android:text="@string/desk_hint"
                     android:textSize="11sp"
-                    android:textColor="#8E9BAE" />
+                    android:textColor="@color/text_legacy_2" />
             </LinearLayout>
         </LinearLayout>
 
@@ -154,7 +159,12 @@
             android:layout_height="wrap_content"
             android:layout_marginTop="14dp"
             android:orientation="vertical"
-            android:gravity="center">
+            android:gravity="center"
+            android:background="@drawable/bg_dock"
+            android:paddingLeft="18dp"
+            android:paddingRight="18dp"
+            android:paddingTop="8dp"
+            android:paddingBottom="8dp">
 
             <TextView
                 android:id="@+id/tvPageTitle"
@@ -163,7 +173,7 @@
                 android:text="@string/page_apps"
                 android:textSize="16sp"
                 android:textStyle="bold"
-                android:textColor="#F8FAFC" />
+                android:textColor="@color/text_primary" />
 
             <TextView
                 android:id="@+id/tvPageDots"
@@ -172,7 +182,7 @@
                 android:layout_marginTop="3dp"
                 android:text="● ○"
                 android:textSize="9sp"
-                android:textColor="#4D6BFE" />
+                android:textColor="@color/accent_text" />
         </LinearLayout>
 
         <!-- 空页提示 -->
@@ -182,7 +192,7 @@
             android:layout_height="wrap_content"
             android:layout_marginTop="10dp"
             android:textSize="13sp"
-            android:textColor="#8E9BAE"
+            android:textColor="@color/text_legacy_2"
             android:visibility="gone" />
 
         <!-- 应用网格 -->
@@ -235,7 +245,7 @@
             android:singleLine="true"
             android:textSize="15sp"
             android:textStyle="bold"
-            android:textColor="#F2F6FC"
+            android:textColor="@color/text_legacy_1"
             android:text="@string/amap_label" />
 
         <TextView
@@ -245,7 +255,7 @@
             android:gravity="center"
             android:singleLine="true"
             android:textSize="11sp"
-            android:textColor="#8E9BAE"
+            android:textColor="@color/text_legacy_2"
             android:text="@string/amap_hint" />
     </LinearLayout>
 
@@ -283,7 +293,7 @@
             android:singleLine="true"
             android:textSize="15sp"
             android:textStyle="bold"
-            android:textColor="#F2F6FC"
+            android:textColor="@color/text_legacy_1"
             android:text="@string/music_label" />
 
         <TextView
@@ -293,7 +303,7 @@
             android:gravity="center"
             android:singleLine="true"
             android:textSize="11sp"
-            android:textColor="#8E9BAE"
+            android:textColor="@color/text_legacy_2"
             android:text="@string/music_hint" />
     </LinearLayout>
 

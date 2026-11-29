@@ -1,0 +1,241 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- 分屏桌面：左 62% 地图 / 右 38% 音乐，一屏并列。
+
+     设计依据：
+       - 分区用「实心面板」而不是悬浮玻璃卡：分屏本来就要占满整块屏，
+         不需要透视；实心底在日照下也不会把字洗掉。
+       - 左右比例 62/38：地图再窄看不清路网，音乐再窄封面和控件会挤成一团。
+       - 焦点用白环 2dp，遥控器三米外仍能看出选中项。
+       - 根布局必须是横向 LinearLayout：FrameLayout 不支持百分比 margin，
+         左右两栏靠 layout_weight 分配才不会在任意分辨率下错位。
+-->
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:orientation="horizontal"
+    android:background="@color/bg_base">
+
+    <!-- ==================== 左：地图 62% ==================== -->
+    <FrameLayout
+        android:id="@+id/splitLeft"
+        android:layout_width="0dp"
+        android:layout_height="match_parent"
+        android:layout_weight="62"
+        android:background="@color/bg_card_sunken">
+
+        <!-- 地图容器：在线瓦片（WebView）；无网络时退化为静态底图 + 高德入口 -->
+        <WebView
+            android:id="@+id/webMap"
+            android:layout_width="match_parent"
+            android:layout_height="match_parent" />
+
+        <ImageView
+            android:id="@+id/ivMapFallback"
+            android:layout_width="match_parent"
+            android:layout_height="match_parent"
+            android:scaleType="centerCrop"
+            android:visibility="gone"
+            android:contentDescription="@string/split_map_desc" />
+
+        <!-- 顶部时钟芯片：压在地图上，不额外占位 -->
+        <LinearLayout
+            android:id="@+id/splitClockChip"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_gravity="top|left"
+            android:layout_margin="12dp"
+            android:orientation="horizontal"
+            android:gravity="center_vertical"
+            android:background="@drawable/bg_dock"
+            android:paddingLeft="16dp"
+            android:paddingRight="16dp"
+            android:paddingTop="8dp"
+            android:paddingBottom="8dp">
+
+            <TextView
+                android:id="@+id/tvSplitClock"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:text="09:41"
+                android:textSize="26sp"
+                android:textColor="@color/text_primary" />
+
+            <TextView
+                android:id="@+id/tvSplitWeather"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginLeft="8dp"
+                android:textSize="11sp"
+                android:textColor="@color/text_secondary" />
+        </LinearLayout>
+
+        <!-- 底部导航动作卡：有真实导航就显示转向，否则显示「打开高德」 -->
+        <LinearLayout
+            android:id="@+id/splitNavCard"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_gravity="bottom"
+            android:layout_margin="12dp"
+            android:orientation="vertical"
+            android:background="@drawable/bg_dock_item"
+            android:focusable="true"
+            android:focusableInTouchMode="true"
+            android:clickable="true"
+            android:padding="14dp">
+
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:orientation="horizontal"
+                android:gravity="center_vertical">
+
+                <ImageView
+                    android:id="@+id/ivSplitNavIcon"
+                    android:layout_width="34dp"
+                    android:layout_height="34dp"
+                    android:src="@android:drawable/ic_dialog_map"
+                    android:contentDescription="@string/amap_label" />
+
+                <LinearLayout
+                    android:layout_width="0dp"
+                    android:layout_height="wrap_content"
+                    android:layout_weight="1"
+                    android:layout_marginLeft="12dp"
+                    android:orientation="vertical">
+
+                    <TextView
+                        android:id="@+id/tvSplitNavTitle"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:text="@string/split_nav_open"
+                        android:textSize="16sp"
+                        android:textStyle="bold"
+                        android:textColor="@color/text_primary" />
+
+                    <TextView
+                        android:id="@+id/tvSplitNavSub"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:layout_marginTop="2dp"
+                        android:textSize="11sp"
+                        android:textColor="@color/text_muted" />
+                </LinearLayout>
+
+                <TextView
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:text="@string/split_chevron"
+                    android:textSize="24sp"
+                    android:textColor="@color/accent_text" />
+            </LinearLayout>
+        </LinearLayout>
+    </FrameLayout>
+
+    <!-- ==================== 右：音乐 38% ==================== -->
+    <LinearLayout
+        android:layout_width="0dp"
+        android:layout_height="match_parent"
+        android:layout_weight="38"
+        android:orientation="vertical"
+        android:background="@color/bg_card"
+        android:padding="16dp">
+
+        <TextView
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:text="@string/split_now_playing"
+            android:textSize="10sp"
+            android:textStyle="bold"
+            android:textColor="@color/text_disabled" />
+
+        <ImageView
+            android:id="@+id/ivSplitCover"
+            android:layout_width="match_parent"
+            android:layout_height="0dp"
+            android:layout_weight="1"
+            android:layout_marginTop="10dp"
+            android:scaleType="centerCrop"
+            android:background="@drawable/bg_cover_placeholder"
+            android:contentDescription="@string/split_cover_desc" />
+
+        <TextView
+            android:id="@+id/tvSplitTitle"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="12dp"
+            android:singleLine="true"
+            android:ellipsize="end"
+            android:text="@string/split_no_track"
+            android:textSize="15sp"
+            android:textStyle="bold"
+            android:textColor="@color/text_primary" />
+
+        <TextView
+            android:id="@+id/tvSplitArtist"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="2dp"
+            android:singleLine="true"
+            android:ellipsize="end"
+            android:textSize="11sp"
+            android:textColor="@color/text_muted" />
+
+        <ProgressBar
+            android:id="@+id/pbSplit"
+            style="?android:attr/progressBarStyleHorizontal"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="10dp"
+            android:max="1000"
+            android:progress="0"
+            android:progressDrawable="@drawable/bg_split_progress" />
+
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="12dp"
+            android:orientation="horizontal"
+            android:gravity="center_vertical">
+
+            <ImageButton
+                android:id="@+id/btnSplitPrev"
+                android:layout_width="44dp"
+                android:layout_height="44dp"
+                android:background="@drawable/bg_dock_item"
+                android:src="@android:drawable/ic_media_previous"
+                android:contentDescription="@string/split_prev" />
+
+            <ImageButton
+                android:id="@+id/btnSplitPlay"
+                android:layout_width="56dp"
+                android:layout_height="56dp"
+                android:layout_marginLeft="12dp"
+                android:background="@drawable/bg_btn_accent"
+                android:src="@android:drawable/ic_media_play"
+                android:contentDescription="@string/split_play" />
+
+            <ImageButton
+                android:id="@+id/btnSplitNext"
+                android:layout_width="44dp"
+                android:layout_height="44dp"
+                android:layout_marginLeft="12dp"
+                android:background="@drawable/bg_dock_item"
+                android:src="@android:drawable/ic_media_next"
+                android:contentDescription="@string/split_next" />
+
+            <View
+                android:layout_width="0dp"
+                android:layout_height="1dp"
+                android:layout_weight="1" />
+
+            <!-- 打开系统音乐 App：轻享版无内嵌歌单，用它兜住「听我自己的歌」 -->
+            <ImageButton
+                android:id="@+id/btnSplitMusicApp"
+                android:layout_width="44dp"
+                android:layout_height="44dp"
+                android:background="@drawable/bg_dock_item"
+                android:src="@android:drawable/ic_menu_more"
+                android:contentDescription="@string/split_open_music" />
+        </LinearLayout>
+    </LinearLayout>
+</LinearLayout>

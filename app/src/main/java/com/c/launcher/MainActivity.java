@@ -22,7 +22,9 @@ import android.view.WindowManager;
 import android.widget.AdapterView;
 import android.widget.Button;
 import android.widget.GridView;
+import android.widget.ImageButton;
 import android.widget.ImageView;
+import android.widget.ProgressBar;
 import android.widget.TextView;
 import android.widget.Toast;
 
@@ -67,6 +69,14 @@ public class MainActivity extends Activity {
     private ImageView ivHubQr;
     private String hubQrUrl;
 
+    /** 分屏桌面（左地图 / 右音乐）的两个面板；标准与 tv版 模式下为 null */
+    private SplitMapPanel splitMap;
+    private SplitMusicPanel splitMusic;
+    private boolean splitMode;
+    private boolean navMode;
+    /** 导航桌面（地图铺满整屏）的地图面板；标准/tv/分屏模式下为 null */
+    private SplitMapPanel navMap;
+
     private static final int PAGE_COUNT = 2;
     private static final int PAGE_APPS = 0;
     private static final int PAGE_RECENT = 1;
@@ -105,8 +115,25 @@ public class MainActivity extends Activity {
         Screen.apply(this);
         getWindow().setFlags(WindowManager.LayoutParams.FLAG_FULLSCREEN,
                 WindowManager.LayoutParams.FLAG_FULLSCREEN);
-        // 桌面形态：标准版 / tv版（左右悬浮高德/音乐）。设置里切换，切换后重建即生效
-        boolean tvvMode = DesktopForm.get(this) == DesktopForm.TVV;
+        // 桌面形态：标准版 / tv版 / 分屏（左地图右音乐）/ 导航（地图铺满整屏）
+        int form = DesktopForm.get(this);
+        boolean tvvMode = form == DesktopForm.TVV;
+        splitMode = form == DesktopForm.SPLIT;
+        navMode = form == DesktopForm.NAV;
+        if (splitMode) {
+            // 分屏是独立形态：布局里没有时钟行/应用网格/翻页，走单独一套初始化，
+            // 不进入下面的标准流程（否则 findViewById 全空、onResume 会 NPE）
+            setContentView(R.layout.activity_main_split);
+            setupSplit();
+            return;
+        }
+        if (navMode) {
+            // 导航形态是独立形态：布局里没有时钟行/应用网格/翻页，走单独一套初始化，
+            // 不进入下面的标准流程（否则 findViewById 全空、onResume 会 NPE）
+            setContentView(R.layout.activity_main_nav);
+            setupNav();
+            return;
+        }
         setContentView(tvvMode ? R.layout.activity_main_tvv : R.layout.activity_main);
         if (tvvMode) wireTvvCards();
         // 按屏宽自适应：右侧留白 + 应用列数，小屏不再把应用挤没
@@ -323,6 +350,16 @@ public class MainActivity extends Activity {
     @Override
     protected void onResume() {
         super.onResume();
+        if (splitMode) {
+            PerfDiag.recordStartup(this);
+            if (splitMap != null) splitMap.onResume();
+            return;
+        }
+        if (navMode) {
+            PerfDiag.recordStartup(this);
+            if (navMap != null) navMap.onResume();
+            return;
+        }
         PerfDiag.recordStartup(this);
         fitContentLayout();
         if (adapter != null) {
@@ -345,9 +382,20 @@ public class MainActivity extends Activity {
         if (ivStatusUp != null) ivStatusUp.setVisibility(sp.getInt("up", 0) == 1 ? View.VISIBLE : View.GONE);
     }
 
+    /** 分屏/导航桌面退到后台：WebView 继续跑会白占内存，先挂起 */
+    @Override
+    protected void onPause() {
+        super.onPause();
+        if (splitMode && splitMap != null) splitMap.onPause();
+        if (navMode && navMap != null) navMap.onPause();
+    }
+
     @Override
     protected void onDestroy() {
         ui.removeCallbacks(clockTick);
+        if (splitMap != null) { splitMap.destroy(); splitMap = null; }
+        if (navMap != null) { navMap.destroy(); navMap = null; }
+        if (splitMusic != null) { splitMusic.destroy(); splitMusic = null; }
         super.onDestroy();
     }
 
@@ -970,4 +1018,186 @@ public class MainActivity extends Activity {
         } catch (Throwable ignored) {
         }
     }
+
+    /**
+     * 分屏桌面初始化：左 62% 地图 + 右 38% 音乐。
+     *
+     * 刻意不复用标准桌面的时钟/网格流程 —— 分屏是「以地图为主体」的形态，
+     * 没有分页、没有应用网格，硬塞进原流程只会到处判空。
+     */
+    private void setupSplit() {
+        splitMode = true;
+
+        // ---- 地图面板 ----
+        android.webkit.WebView web = (android.webkit.WebView) findViewById(R.id.webMap);
+        View mapFallback = findViewById(R.id.ivMapFallback);
+        if (mapFallback != null) {
+            // 退化底图：纯色 + 定位点，不依赖任何资源文件，缺网也不会是白块
+            mapFallback.setBackgroundColor(0xFF0B1220);
+        }
+        splitMap = new SplitMapPanel(web, mapFallback);
+        splitMap.setup();
+
+        // ---- 时钟 ----
+        final TextView tvSplitClock = (TextView) findViewById(R.id.tvSplitClock);
+        final TextView tvSplitWeather = (TextView) findViewById(R.id.tvSplitWeather);
+        if (tvSplitClock != null) {
+            ui.post(new Runnable() {
+                @Override public void run() {
+                    try {
+                        java.util.Calendar c = java.util.Calendar.getInstance();
+                        tvSplitClock.setText(String.format(java.util.Locale.US, "%02d:%02d",
+                                c.get(java.util.Calendar.HOUR_OF_DAY),
+                                c.get(java.util.Calendar.MINUTE)));
+                    } catch (Throwable ignored) { }
+                    // 30 秒刷一次就够，秒级刷新在车机上纯属白耗电
+                    ui.postDelayed(this, 30000L);
+                }
+            });
+        }
+        if (tvSplitWeather != null) {
+            // 天气不在分屏首屏做（要联网、要权限、失败还会跳）；先只占位显示城市，
+            // 后续要接就在 WeatherManager.fetch 回调里填这一行。
+            tvSplitWeather.setText(R.string.split_weather_placeholder);
+        }
+
+        // ---- 导航卡：点击拉起高德；未装则提示 ----
+        View navCard = findViewById(R.id.splitNavCard);
+        if (navCard != null) {
+            navCard.setOnClickListener(new View.OnClickListener() {
+                @Override public void onClick(View v) {
+                    if (!Launch.app(MainActivity.this, "com.autonavi.minimap")) {
+                        Toast.makeText(MainActivity.this,
+                                R.string.amap_not_installed, Toast.LENGTH_SHORT).show();
+                    }
+                }
+            });
+            navCard.setOnFocusChangeListener(new View.OnFocusChangeListener() {
+                @Override public void onFocusChange(View v, boolean has) {
+                    // 焦点用缩放+白环表达，遥控器三米外也能看清
+                    v.animate().scaleX(has ? 1.02f : 1f).scaleY(has ? 1.02f : 1f)
+                            .setDuration(120).start();
+                }
+            });
+        }
+        TextView navSub = (TextView) findViewById(R.id.tvSplitNavSub);
+        if (navSub != null) {
+            // 装了高德才说「导航在高德里走」，否则提示去装，避免误导
+            boolean installed = false;
+            try {
+                getPackageManager().getPackageInfo("com.autonavi.minimap", 0);
+                installed = true;
+            } catch (Throwable ignored) { }
+            navSub.setText(installed
+                    ? R.string.split_nav_sub
+                    : R.string.split_nav_sub_missing);
+        }
+
+        // ---- 音乐面板 ----
+        splitMusic = new SplitMusicPanel(this,
+                (ImageView) findViewById(R.id.ivSplitCover),
+                (TextView) findViewById(R.id.tvSplitTitle),
+                (TextView) findViewById(R.id.tvSplitArtist),
+                (ProgressBar) findViewById(R.id.pbSplit),
+                (ImageButton) findViewById(R.id.btnSplitPlay),
+                (ImageButton) findViewById(R.id.btnSplitPrev),
+                (ImageButton) findViewById(R.id.btnSplitNext),
+                (ImageButton) findViewById(R.id.btnSplitMusicApp));
+        splitMusic.setup();
+
+        // ---- 焦点落点：遥控器开机第一下要能操作，默认给播放键 ----
+        ImageButton play = (ImageButton) findViewById(R.id.btnSplitPlay);
+        if (play != null) {
+            play.post(new Runnable() {
+                @Override public void run() { play.requestFocus(); }
+            });
+        }
+    }
+
+    /**
+     * 导航桌面初始化：地图铺满整屏 + 左下导航卡 + 右上时钟芯片。
+     *
+     * 地图用 SplitMapPanel（Leaflet + OSM 瓦片），与分屏共用同一套地图加载逻辑；
+     * 导航形态下地图占满整屏，没有音乐面板，所以初始化里不建 SplitMusicPanel。
+     */
+    private void setupNav() {
+        navMap = new SplitMapPanel(
+                (android.webkit.WebView) findViewById(R.id.webNavMap),
+                (android.widget.ImageView) findViewById(R.id.ivNavMapFallback));
+        navMap.setup();
+
+        // ---- 时钟：右上芯片，30 秒刷一次，秒级刷新纯耗电 ----
+        final android.widget.TextView tvNavClock =
+                (android.widget.TextView) findViewById(R.id.tvNavClock);
+        final android.widget.TextView tvNavWeather =
+                (android.widget.TextView) findViewById(R.id.tvNavWeather);
+        ui.post(new Runnable() {
+            @Override public void run() {
+                try {
+                    java.util.Calendar c = java.util.Calendar.getInstance();
+                    tvNavClock.setText(String.format(java.util.Locale.US, "%02d:%02d",
+                            c.get(java.util.Calendar.HOUR_OF_DAY),
+                            c.get(java.util.Calendar.MINUTE)));
+                } catch (Throwable ignored) { }
+                ui.postDelayed(this, 30000L);
+            }
+        });
+        // 天气占位：导航形态首屏不强制联网查天气，先显示默认文案，后续要接在回调里填
+        if (tvNavWeather != null) tvNavWeather.setText(R.string.nav_weather);
+
+        // ---- 导航卡：点击拉起高德查导航；未装则提示，避免误导用户 ========
+        android.widget.LinearLayout navCard =
+                (android.widget.LinearLayout) findViewById(R.id.navNavCard);
+        if (navCard != null) {
+            navCard.setOnClickListener(new android.view.View.OnClickListener() {
+                @Override public void onClick(android.view.View v) {
+                    if (!Launch.app(MainActivity.this, "com.autonavi.minimap")) {
+                        android.widget.Toast.makeText(MainActivity.this,
+                                R.string.nav_open_amap,
+                                android.widget.Toast.LENGTH_SHORT).show();
+                    }
+                }
+            });
+            navCard.setOnFocusChangeListener(new android.view.View.OnFocusChangeListener() {
+                @Override
+                public void onFocusChange(android.view.View v, boolean has) {
+                    v.animate().scaleX(has ? 1.02f : 1f).scaleY(has ? 1.02f : 1f)
+                            .setDuration(120).start();
+                }
+            });
+        }
+        // 导航卡内文字更新（装了高德才提示正常入口）
+        android.widget.TextView navRoute = (android.widget.TextView) findViewById(R.id.tvNavRoute);
+        android.widget.TextView navRouteDesc = (android.widget.TextView) findViewById(R.id.tvNavRouteDesc);
+        if (navRoute != null || navRouteDesc != null) {
+            boolean installed = false;
+            try {
+                getPackageManager().getPackageInfo("com.autonavi.minimap", 0);
+                installed = true;
+            } catch (Throwable ignored) { }
+            // 导航卡默认显示「打开高德」占位；装了高德把动作描述补成引导
+            if (navRoute != null) {
+                navRoute.setText(installed
+                        ? R.string.nav_open_amap
+                        : R.string.nav_open_amap);
+            }
+            if (navRouteDesc != null) navRouteDesc.setText(installed
+                    ? R.string.nav_open_amap_hint
+                    : R.string.nav_open_amap_hint);
+        }
+
+        // ---- 地图加载失败时露出静态底图，避免黑洞 ========
+        android.widget.ImageView mapFallback =
+                (android.widget.ImageView) findViewById(R.id.ivNavMapFallback);
+        if (mapFallback != null) {
+            mapFallback.setBackgroundColor(0xFF0B1220);
+        }
+        // 焦点落点：导航卡可操作，遥控器第一下就给导航卡，方便直接点导航
+        if (navCard != null) {
+            navCard.post(new Runnable() {
+                @Override public void run() { navCard.requestFocus(); }
+            });
+        }
+    }
+
 }

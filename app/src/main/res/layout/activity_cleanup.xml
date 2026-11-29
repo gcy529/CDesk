@@ -28,7 +28,7 @@
             android:layout_marginTop="20dp"
             android:textSize="@dimen/text_title"
             android:textStyle="bold"
-            android:textColor="@color/accent" />
+            android:textColor="@color/accent_text" />
 
         <TextView
             android:id="@+id/tvCleanupRemain"

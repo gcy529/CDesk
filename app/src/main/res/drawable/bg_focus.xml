@@ -1,32 +1,30 @@
 <?xml version="1.0" encoding="utf-8"?>
+<!-- 壁纸缩略图卡片：焦点为白环，与内容卡统一。 -->
 <selector xmlns:android="http://schemas.android.com/apk/res/android">
-    <!-- 手指按下：实底蓝 + 描边（触摸反馈） -->
     <item android:state_pressed="true">
         <shape android:shape="rectangle">
-            <corners android:radius="24dp" />
-            <solid android:color="#4D4D6BFE" />
-            <stroke android:width="2dp" android:color="#4D6BFE" />
+            <corners android:radius="@dimen/radius_lg" />
+            <solid android:color="@color/accent_glow" />
+            <stroke android:width="@dimen/focus_stroke" android:color="@color/accent" />
         </shape>
     </item>
-    <!-- 遥控器焦点：半透明蓝 + 描边 -->
     <item android:state_focused="true">
         <shape android:shape="rectangle">
-            <corners android:radius="24dp" />
-            <solid android:color="#334D6BFE" />
-            <stroke android:width="2dp" android:color="#4D6BFE" />
+            <corners android:radius="@dimen/radius_lg" />
+            <solid android:color="@color/accent_glow" />
+            <stroke android:width="@dimen/focus_stroke" android:color="@color/border_focus" />
         </shape>
     </item>
-    <!-- 代码 setSelected(true)：触摸抬起后的高亮保持 / 双模统一入口 -->
     <item android:state_selected="true">
         <shape android:shape="rectangle">
-            <corners android:radius="24dp" />
-            <solid android:color="#334D6BFE" />
-            <stroke android:width="2dp" android:color="#4D6BFE" />
+            <corners android:radius="@dimen/radius_lg" />
+            <solid android:color="@color/accent_glow" />
+            <stroke android:width="@dimen/focus_stroke" android:color="@color/accent_soft" />
         </shape>
     </item>
     <item>
         <shape android:shape="rectangle">
-            <corners android:radius="24dp" />
+            <corners android:radius="@dimen/radius_lg" />
             <solid android:color="#00000000" />
         </shape>
     </item>
