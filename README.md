@@ -2,7 +2,7 @@
 
 # C桌面·轻享版 / CDesk Lite
 
-[中文](README.md) | [English](README.en.md)
+[中文](README.md) | [English](README.en.md) | [繁體](README.zh-TW.md)
 
 > **C = Car · Clean · Cheap**
 > 给老车机、电视盒子、Android TV 用的一块干净桌面。没有广告，没有推荐流。
