@@ -32,6 +32,10 @@ public class RadioHomeActivity extends Activity {
     private BaseAdapter adapter;
     private ListView list;
 
+    @Override protected void attachBaseContext(android.content.Context base) {
+        super.attachBaseContext(LangManager.wrap(base));
+    }
+
     private static final class RadioResult {
         final List<String> names;
         final List<String> urls;

@@ -49,17 +49,6 @@ public class MusicHomeActivity extends Activity {
         PlaylistResult(List<String> n, List<String> u) { names = n; urls = u; }
     }
 
-    /** 电台加载结果：歌名 + 直链 + 副标题 + 错误原因（全镜像失败时非空） */
-    private static final class RadioResult {
-        final List<String> names;
-        final List<String> urls;
-        final List<String> subs;
-        final String err;
-        RadioResult(List<String> n, List<String> u, List<String> s, String e) {
-            names = n; urls = u; subs = s; err = e;
-        }
-    }
-
     @Override protected void onCreate(Bundle b) {
         super.onCreate(b);
         setContentView(R.layout.activity_music_home);
@@ -99,8 +88,6 @@ public class MusicHomeActivity extends Activity {
                 @Override public void onClick(View v) { testLatency(); }
             });
         }
-        wireRadio(R.id.btnRadioCn, true);
-        wireRadio(R.id.btnRadioIntl, false);
         wireJsSource();
 
         String api0 = getSharedPreferences(PREFS, MODE_PRIVATE).getString(KEY_API, "");
@@ -402,121 +389,6 @@ public class MusicHomeActivity extends Activity {
                 CLog.e("music: js search failed " + e);
             }
         });
-    }
-
-    /** 内置公开电台：Radio Browser（公共接口，不用 key） */
-    private void wireRadio(int id, final boolean cn) {
-        android.widget.Button b = (android.widget.Button) findViewById(id);
-        if (b == null) { return; }
-        try { ThemeManager.styleButton(b, ThemeManager.current(this)); } catch (Throwable ignored) { }
-        b.setOnClickListener(new View.OnClickListener() {
-            @Override public void onClick(View v) { loadBuiltin(cn); }
-        });
-    }
-
-    /**
-     * 国内台按国家码 CN 取，国际台取全球点播最多的。
-     * 接口挂掉就换镜像，全挂再报错——不能让车机上一片空白。
-     */
-    private void loadRadio(final boolean cn) {
-        tvState.setVisibility(View.VISIBLE);
-        tvState.setText(R.string.musicpg_loading);
-        VodAsync.go(this, new VodAsync.Job<RadioResult>() {
-            @Override public RadioResult run() throws Exception {
-                List<String> n = new ArrayList<String>();
-                List<String> u = new ArrayList<String>();
-                List<String> s = new ArrayList<String>();
-                String err = null;
-                String query = cn
-                        ? "/json/stations/search?countrycode=CN&limit=200&hidebroken=true&order=clickcount&reverse=true"
-                        : "/json/stations/search?limit=200&hidebroken=true&order=clickcount&reverse=true";
-                String[] hosts = new String[] {
-                        "https://de1.api.radio-browser.info",
-                        "https://de2.api.radio-browser.info",
-                        "https://at1.api.radio-browser.info",
-                        "https://nl1.api.radio-browser.info"
-                };
-                for (int i = 0; i < hosts.length; i++) {
-                    try {
-                        String json = fetch(hosts[i] + query);
-                        org.json.JSONArray arr = new org.json.JSONArray(json);
-                        for (int k = 0; k < arr.length(); k++) {
-                            org.json.JSONObject o = arr.getJSONObject(k);
-                            String url = o.optString("url_resolved", "");
-                            if (url.length() == 0) { url = o.optString("url", ""); }
-                            String name = o.optString("name", "").trim();
-                            if (url.length() == 0 || name.length() == 0) { continue; }
-                            String country = o.optString("country", "");
-                            String bitrate = o.optString("bitrate", "");
-                            String sub = country;
-                            if (bitrate.length() > 0 && !"0".equals(bitrate)) { sub = country + " · " + bitrate + "kbps"; }
-                            n.add(name);
-                            u.add(url);
-                            s.add(sub);
-                        }
-                        if (n.size() > 0) { break; }
-                    } catch (Throwable t) {
-                        err = String.valueOf(t);
-                    }
-                }
-                return new RadioResult(n, u, s, err);
-            }
-        }, new VodAsync.Done<RadioResult>() {
-            @Override public void ok(RadioResult r) {
-                reset();
-                titles.addAll(r.names);
-                urls.addAll(r.urls);
-                subs.addAll(r.subs);
-                CLog.i("music: radio cn=" + cn + " got=" + r.names.size() + (r.err == null ? "" : (" err=" + r.err)));
-                afterLoad();
-                if (r.err != null && r.names.isEmpty()) { tvState.setText(R.string.musicpg_failed); }
-            }
-            @Override public void fail(String e) {
-                reset();
-                afterLoad();
-                tvState.setText(R.string.musicpg_failed);
-                CLog.e("music: radio load failed " + e);
-            }
-        });
-    }
-
-    /**
-     * 内置电台：assets/radio.json。
-     * 里面每一条都是实测能出流的地址（国内央广 5 个 + 国外 11 个），
-     * 不依赖任何第三方接口，打开就能听；内置表空了才退回公共接口。
-     */
-    private void loadBuiltin(final boolean cn) {
-        final List<String> n = new ArrayList<String>();
-        final List<String> u = new ArrayList<String>();
-        final List<String> s = new ArrayList<String>();
-        try {
-            java.io.InputStream in = getAssets().open("radio.json");
-            java.io.ByteArrayOutputStream bo = new java.io.ByteArrayOutputStream();
-            byte[] buf = new byte[4096];
-            int len;
-            while ((len = in.read(buf)) > 0) { bo.write(buf, 0, len); }
-            in.close();
-            org.json.JSONArray arr = new org.json.JSONArray(new String(bo.toByteArray(), "UTF-8"));
-            for (int i = 0; i < arr.length(); i++) {
-                org.json.JSONObject o = arr.getJSONObject(i);
-                if (cn != "cn".equals(o.optString("c", "intl"))) { continue; }
-                String name = o.optString("n", "");
-                String url = o.optString("u", "");
-                if (name.length() == 0 || url.length() == 0) { continue; }
-                n.add(name);
-                u.add(url);
-                s.add(o.optString("s", ""));
-            }
-        } catch (Throwable t) {
-            CLog.e("music: builtin read failed " + t);
-        }
-        CLog.i("music: builtin cn=" + cn + " got=" + n.size());
-        if (n.isEmpty()) { loadRadio(cn); return; }
-        reset();
-        titles.addAll(n);
-        urls.addAll(u);
-        subs.addAll(s);
-        afterLoad();
     }
 
     /**
