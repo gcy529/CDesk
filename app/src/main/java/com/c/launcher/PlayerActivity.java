@@ -27,7 +27,10 @@ import com.google.android.exoplayer2.upstream.DataSource;
 import com.google.android.exoplayer2.video.VideoSize;
 
 import java.text.SimpleDateFormat;
+import java.util.ArrayList;
 import java.util.Date;
+import java.util.HashSet;
+import java.util.List;
 import java.util.Locale;
 
 /**
@@ -69,6 +72,8 @@ public class PlayerActivity extends Activity {
 
     private String url;
     private String[] alts = new String[0];
+    private String[] chUrls = new String[0];
+    private String[] chNames = new String[0];
     private boolean live = false;
     private String kind = "vod";
     private boolean prepared = false;
@@ -123,6 +128,7 @@ public class PlayerActivity extends Activity {
         if (kind == null || kind.length() == 0) kind = live ? "live" : "vod";
         alts = getIntent() == null ? null : getIntent().getStringArrayExtra(EXTRA_ALT);
         if (alts == null) alts = new String[0];
+        if ("live".equals(kind)) buildChannelList();
         // 进度 key 带上 kind：同一条 url 在点播和音乐里不串
         playKey = "pos_" + kind + "_" + String.valueOf(url).hashCode();
         titleBackup = name == null ? "" : name;
@@ -198,6 +204,7 @@ public class PlayerActivity extends Activity {
         if (close != null) close.setOnClickListener(new View.OnClickListener() {
             @Override public void onClick(View v) { finish(); }
         });
+        wireQueueButtons();
         if (playerView != null) {
             playerView.setOnClickListener(new View.OnClickListener() {
                 @Override public void onClick(View v) { toggleCtrl(); }
@@ -236,6 +243,80 @@ public class PlayerActivity extends Activity {
     private final Runnable hideCtrl = new Runnable() {
         @Override public void run() { if (ctrlBar != null) ctrlBar.setVisibility(View.GONE); }
     };
+
+    private void wireQueueButtons() {
+        boolean channelMode = "live".equals(kind);
+        boolean hasChannels = channelMode && chUrls.length > 1;
+        TextView prev = (TextView) findViewById(R.id.btnPrev);
+        if (prev != null) {
+            prev.setVisibility(hasChannels ? View.VISIBLE : View.GONE);
+            if (channelMode) prev.setText("CH-");
+            prev.setOnClickListener(new View.OnClickListener() {
+                @Override public void onClick(View v) { playQueueRelative(-1); }
+            });
+        }
+        TextView next = (TextView) findViewById(R.id.btnNext);
+        if (next != null) {
+            next.setVisibility(hasChannels ? View.VISIBLE : View.GONE);
+            if (channelMode) next.setText("CH+");
+            next.setOnClickListener(new View.OnClickListener() {
+                @Override public void onClick(View v) { playQueueRelative(1); }
+            });
+        }
+        View volDown = findViewById(R.id.btnVolDown);
+        if (volDown != null) volDown.setOnClickListener(new View.OnClickListener() {
+            @Override public void onClick(View v) {
+                MediaControl.handleAction(PlayerActivity.this, KeyMap.VOL_DOWN);
+            }
+        });
+        View volUp = findViewById(R.id.btnVolUp);
+        if (volUp != null) volUp.setOnClickListener(new View.OnClickListener() {
+            @Override public void onClick(View v) {
+                MediaControl.handleAction(PlayerActivity.this, KeyMap.VOL_UP);
+            }
+        });
+    }
+
+    /** 直播换台用当前直播源的频道表，不借用后台音乐的播放队列 */
+    private void buildChannelList() {
+        ArrayList<String> us = new ArrayList<String>();
+        ArrayList<String> ns = new ArrayList<String>();
+        HashSet<String> seen = new HashSet<String>();
+        for (int g = 0; g < LiveApi.CACHE.size(); g++) {
+            List<LiveApi.Channel> cs = LiveApi.CACHE.get(g).channels;
+            for (int j = 0; j < cs.size(); j++) {
+                LiveApi.Channel c = cs.get(j);
+                if (c.name == null || c.url == null || c.url.length() < 5) continue;
+                if (!seen.add(c.name)) continue;
+                ns.add(c.name);
+                us.add(c.url);
+            }
+        }
+        chNames = ns.toArray(new String[ns.size()]);
+        chUrls = us.toArray(new String[us.size()]);
+    }
+
+    private boolean playQueueRelative(int dir) {
+        if (chUrls.length < 2) return false;
+        int idx = -1;
+        for (int i = 0; i < chUrls.length; i++) {
+            if (chUrls[i].equals(url)) { idx = i; break; }
+        }
+        int next = idx < 0 ? 0 : (idx + dir + chUrls.length) % chUrls.length;
+        String u = chUrls[next];
+        if (u == null || u.length() < 5) return false;
+        url = u;
+        titleBackup = chNames[next];
+        alts = LiveApi.urlsFor(titleBackup, url);
+        retries = 0;
+        if (tvTitle != null) tvTitle.setText(titleBackup);
+        playKey = "pos_" + kind + "_" + String.valueOf(url).hashCode();
+        resumeAt = -1;
+        startPlay(url);
+        if (btnPlayPause != null) btnPlayPause.setText("\u2759\u2759");
+        showCtrl();
+        return true;
+    }
 
     private void toggleCtrl() {
         if (ctrlBar == null) return;
@@ -515,7 +596,18 @@ public class PlayerActivity extends Activity {
             togglePlay();
             return true;
         }
-        // 音量键在车机方向盘上很常见：长按锁屏方向
+        int action = KeyMap.action(keyCode);
+        if (action == KeyMap.PLAY || action == KeyMap.PAUSE || action == KeyMap.PLAY_PAUSE) {
+            togglePlay();
+            showCtrl();
+            return true;
+        }
+        if (action == KeyMap.NEXT || action == KeyMap.PREV) {
+            // 播放器内换台走自己的频道表；没有频道表时也不让媒体键去驱动后台音乐
+            playQueueRelative(action == KeyMap.NEXT ? 1 : -1);
+            return true;
+        }
+        if (MediaControl.handle(this, keyCode)) return true;
         return super.onKeyDown(keyCode, event);
     }
 

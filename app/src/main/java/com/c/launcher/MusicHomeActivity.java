@@ -7,6 +7,7 @@ import android.content.Intent;
 import android.database.Cursor;
 import android.os.Bundle;
 import android.provider.MediaStore;
+import android.view.KeyEvent;
 import android.view.LayoutInflater;
 import android.view.View;
 import android.view.ViewGroup;
@@ -62,7 +63,7 @@ public class MusicHomeActivity extends Activity {
             @Override public void onItemClick(AdapterView<?> p, View v, int pos, long id) {
                 if (pos < 0 || pos >= urls.size()) { return; }
                 // 走内核，桌面迷你条继续驱动；切页不断
-                MusicKernel.get(MusicHomeActivity.this).play(urls.get(pos), titles.get(pos), false);
+                MusicKernel.get(MusicHomeActivity.this).playAt(pos);
                 CLog.i("music: play " + titles.get(pos));
             }
         });
@@ -183,6 +184,13 @@ public class MusicHomeActivity extends Activity {
         adapter.notifyDataSetChanged();
         tvState.setVisibility(titles.isEmpty() ? View.VISIBLE : View.GONE);
         if (titles.isEmpty()) { tvState.setText(R.string.musicpg_empty); }
+        MusicKernel.get(this).setQueue(urls, titles);
+    }
+
+    @Override
+    public boolean onKeyDown(int keyCode, KeyEvent event) {
+        if (MediaControl.handle(this, keyCode)) return true;
+        return super.onKeyDown(keyCode, event);
     }
 
     private static String fetch(String url) throws Exception {

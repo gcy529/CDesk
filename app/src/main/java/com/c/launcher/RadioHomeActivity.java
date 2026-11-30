@@ -58,7 +58,7 @@ public class RadioHomeActivity extends Activity {
         list.setOnItemClickListener(new AdapterView.OnItemClickListener() {
             @Override public void onItemClick(AdapterView<?> p, View v, int pos, long id) {
                 if (pos < 0 || pos >= urls.size()) { return; }
-                MusicKernel.get(RadioHomeActivity.this).play(urls.get(pos), titles.get(pos), true);
+                MusicKernel.get(RadioHomeActivity.this).playAt(pos);
                 CLog.i("radio: play " + titles.get(pos));
             }
         });
@@ -77,8 +77,9 @@ public class RadioHomeActivity extends Activity {
     }
 
     @Override public boolean dispatchKeyEvent(KeyEvent e) {
-        if (e.getAction() == KeyEvent.ACTION_DOWN && list != null) {
-            if (TvNav.rescueKey(this, e, list)) return true;
+        if (e.getAction() == KeyEvent.ACTION_DOWN) {
+            if (MediaControl.handle(this, e.getKeyCode())) return true;
+            if (list != null && TvNav.rescueKey(this, e, list)) return true;
         }
         return super.dispatchKeyEvent(e);
     }
@@ -201,6 +202,7 @@ public class RadioHomeActivity extends Activity {
         adapter.notifyDataSetChanged();
         tvState.setVisibility(titles.isEmpty() ? View.VISIBLE : View.GONE);
         if (titles.isEmpty()) { tvState.setText(R.string.musicpg_empty); }
+        MusicKernel.get(this).setQueue(urls, titles, true);
     }
 
     private static String fetch(String url) throws Exception {

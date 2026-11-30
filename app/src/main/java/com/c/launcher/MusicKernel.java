@@ -1,6 +1,7 @@
 package com.c.launcher;
 
 import android.content.Context;
+import android.media.AudioManager;
 import android.media.MediaPlayer;
 import android.os.Handler;
 import android.os.Looper;
@@ -43,6 +44,8 @@ public final class MusicKernel {
     private boolean paused = false;
     private final Handler ui = new Handler(Looper.getMainLooper());
     private final java.util.List<Listener> listeners = new java.util.ArrayList<Listener>();
+
+    private final PlayQueue queue = new PlayQueue();
 
     private Runnable onCompletedCb;
     private Runnable onErrorCb;
@@ -92,6 +95,7 @@ public final class MusicKernel {
         url = u == null ? "" : u;
         title = t == null ? "" : t;
         live = isLive;
+        queue.syncTo(url);
         paused = false;
         notifyListeners();
         CLog.i("kernel handoff url=" + url + " live=" + live);
@@ -103,6 +107,7 @@ public final class MusicKernel {
             url = u == null ? "" : u;
             title = t == null ? "" : t;
             live = isLive;
+            queue.syncTo(url);
 
             if (PlayerFactory.isExoAvailable()) {
                 if (player == null) {
@@ -245,6 +250,58 @@ public final class MusicKernel {
             int dur = legacyMp.getDuration();
             if (dur > 0 && target > dur) target = dur;
             legacyMp.seekTo((int) target);
+        }
+    }
+
+    public synchronized void setQueue(java.util.List<String> u, java.util.List<String> t) {
+        setQueue(u, t, false);
+    }
+
+    public synchronized void setQueue(java.util.List<String> u, java.util.List<String> t, boolean isLive) {
+        queue.set(u, t, isLive);
+        queue.syncTo(url);
+    }
+
+    public synchronized void setQueueLoop(boolean loop) { queue.setLoop(loop); }
+
+    public synchronized int queueSize() { return queue.size(); }
+
+    public synchronized int queueIndex() { return queue.index(); }
+
+    public synchronized String urlAt(int index) { return queue.urlAt(index); }
+
+    public synchronized String titleAt(int index) { return queue.titleAt(index); }
+
+    public synchronized void setQueueIndex(int index) { queue.setIndex(index); }
+
+    public synchronized boolean hasNext() { return queue.hasNext(); }
+
+    public synchronized boolean hasPrev() { return queue.hasPrev(); }
+
+    public synchronized void playAt(int index) {
+        if (index < 0 || index >= queue.size()) return;
+        queue.setIndex(index);
+        play(queue.urlAt(index), queue.titleAt(index), queue.live());
+    }
+
+    public synchronized void playNext() {
+        int next = queue.nextIndex();
+        if (next >= 0) playAt(next);
+    }
+
+    public synchronized void playPrev() {
+        int prev = queue.prevIndex();
+        if (prev >= 0) playAt(prev);
+    }
+
+    public void changeVolume(int direction) {
+        try {
+            AudioManager am = (AudioManager) ctx.getSystemService(Context.AUDIO_SERVICE);
+            if (am == null) return;
+            int dir = direction >= 0 ? AudioManager.ADJUST_RAISE : AudioManager.ADJUST_LOWER;
+            am.adjustStreamVolume(AudioManager.STREAM_MUSIC, dir, AudioManager.FLAG_SHOW_UI);
+        } catch (Throwable t) {
+            CLog.e("kernel volume failed: " + t);
         }
     }
 

@@ -56,7 +56,7 @@ public class SettingsFocusReachabilityTest {
 
         List<View> all = new ArrayList<View>();
         collect(a.findViewById(R.id.rootSettings), all);
-        assertEquals("设置页按钮数变了，检查 activity_settings.xml", 11, all.size());
+        assertEquals("设置页按钮数变了，检查 activity_settings.xml", 12, all.size());
 
         for (View v : all) {
             assertTrue("有按钮不可聚焦，遥控器选不中：" + name(v), v.isFocusable());

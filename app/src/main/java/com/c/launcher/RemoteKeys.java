@@ -33,6 +33,9 @@ public final class RemoteKeys {
     public static final String VOL_UP = "VOLUP";
     public static final String VOL_DOWN = "VOLDOWN";
     public static final String MUTE = "MUTE";
+    public static final String PREV = "PREV";
+    public static final String NEXT = "NEXT";
+    public static final String PLAYPAUSE = "PLAYPAUSE";
 
     private static WeakReference<Activity> resumed = new WeakReference<Activity>(null);
 
@@ -55,6 +58,9 @@ public final class RemoteKeys {
         if (VOL_UP.equals(code)) return volume(ctx, AudioManager.ADJUST_RAISE);
         if (VOL_DOWN.equals(code)) return volume(ctx, AudioManager.ADJUST_LOWER);
         if (MUTE.equals(code)) return mute(ctx);
+        if (PREV.equals(code)) return MediaControl.handleAction(ctx, KeyMap.PREV);
+        if (NEXT.equals(code)) return MediaControl.handleAction(ctx, KeyMap.NEXT);
+        if (PLAYPAUSE.equals(code)) return MediaControl.handleAction(ctx, KeyMap.PLAY_PAUSE);
 
         final int keyCode = mapKey(code);
         if (keyCode < 0) return false;
@@ -108,14 +114,8 @@ public final class RemoteKeys {
     }
 
     private static boolean volume(Context ctx, int direction) {
-        try {
-            AudioManager am = (AudioManager) ctx.getSystemService(Context.AUDIO_SERVICE);
-            if (am == null) return false;
-            am.adjustStreamVolume(AudioManager.STREAM_MUSIC, direction, AudioManager.FLAG_SHOW_UI);
-            return true;
-        } catch (Throwable t) {
-            return false;
-        }
+        MusicKernel.get(ctx).changeVolume(direction >= 0 ? 1 : -1);
+        return true;
     }
 
     private static boolean legacyMuted = false;

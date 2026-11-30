@@ -127,6 +127,20 @@
             android:gravity="center">
 
             <TextView
+                android:id="@+id/btnPrev"
+                android:layout_width="0dp"
+                android:layout_height="64dp"
+                android:layout_weight="0.7"
+                android:gravity="center"
+                android:textSize="16sp"
+                android:textColor="#F8FAFC"
+                android:text="&#9198;"
+                android:background="@drawable/bg_pill"
+                android:focusable="true"
+                android:clickable="true"
+                android:visibility="gone" />
+
+            <TextView
                 android:id="@+id/btnRew"
                 android:layout_width="0dp"
                 android:layout_height="64dp"
@@ -168,6 +182,21 @@
                 android:clickable="true" />
 
             <TextView
+                android:id="@+id/btnNext"
+                android:layout_width="0dp"
+                android:layout_height="64dp"
+                android:layout_weight="0.7"
+                android:layout_marginLeft="12dp"
+                android:gravity="center"
+                android:textSize="16sp"
+                android:textColor="#F8FAFC"
+                android:text="&#9197;"
+                android:background="@drawable/bg_pill"
+                android:focusable="true"
+                android:clickable="true"
+                android:visibility="gone" />
+
+            <TextView
                 android:id="@+id/btnResize"
                 android:layout_width="0dp"
                 android:layout_height="64dp"
@@ -205,6 +234,34 @@
                 android:textSize="20sp"
                 android:textColor="#F8FAFC"
                 android:text="&#128249;"
+                android:background="@drawable/bg_pill"
+                android:focusable="true"
+                android:clickable="true" />
+
+            <TextView
+                android:id="@+id/btnVolDown"
+                android:layout_width="0dp"
+                android:layout_height="64dp"
+                android:layout_weight="0.7"
+                android:layout_marginLeft="12dp"
+                android:gravity="center"
+                android:textSize="16sp"
+                android:textColor="#F8FAFC"
+                android:text="VOL-"
+                android:background="@drawable/bg_pill"
+                android:focusable="true"
+                android:clickable="true" />
+
+            <TextView
+                android:id="@+id/btnVolUp"
+                android:layout_width="0dp"
+                android:layout_height="64dp"
+                android:layout_weight="0.7"
+                android:layout_marginLeft="12dp"
+                android:gravity="center"
+                android:textSize="16sp"
+                android:textColor="#F8FAFC"
+                android:text="VOL+"
                 android:background="@drawable/bg_pill"
                 android:focusable="true"
                 android:clickable="true" />

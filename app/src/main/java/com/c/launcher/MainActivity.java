@@ -461,6 +461,7 @@ public class MainActivity extends Activity {
     @Override
     public boolean dispatchKeyEvent(KeyEvent e) {
         if (e.getAction() == KeyEvent.ACTION_DOWN) {
+            if (MediaControl.handle(this, e.getKeyCode())) return true;
             if (TvNav.rescueKey(this, e, gridApps)) return true;
             int k = e.getKeyCode();
             if (k == KeyEvent.KEYCODE_DPAD_CENTER || k == KeyEvent.KEYCODE_ENTER) {
@@ -979,6 +980,8 @@ public class MainActivity extends Activity {
         final TextView tvTitle = (TextView) findViewById(R.id.tvMiniTitle);
         final TextView btnPause = (TextView) findViewById(R.id.btnMiniPause);
         final TextView btnStop = (TextView) findViewById(R.id.btnMiniStop);
+        final TextView btnPrev = (TextView) findViewById(R.id.btnMiniPrev);
+        final TextView btnNext = (TextView) findViewById(R.id.btnMiniNext);
 
         miniListener = new MusicKernel.Listener() {
             @Override public void onStateChanged(boolean playing, String t, String u, boolean isLive) {
@@ -991,6 +994,9 @@ public class MainActivity extends Activity {
                 bar.setVisibility(View.VISIBLE);
                 tvTitle.setText(t);
                 btnPause.setText(playing ? "❙❙" : "▶");
+                boolean hasQueue = MusicKernel.get(MainActivity.this).queueSize() > 1;
+                if (btnPrev != null) btnPrev.setVisibility(hasQueue ? View.VISIBLE : View.GONE);
+                if (btnNext != null) btnNext.setVisibility(hasQueue ? View.VISIBLE : View.GONE);
             }
         };
         MusicKernel.get(this).addListener(miniListener);
@@ -999,6 +1005,16 @@ public class MainActivity extends Activity {
         });
         if (btnStop != null) btnStop.setOnClickListener(new View.OnClickListener() {
             @Override public void onClick(View v) { MusicKernel.get(MainActivity.this).stop(); }
+        });
+        if (btnPrev != null) btnPrev.setOnClickListener(new View.OnClickListener() {
+            @Override public void onClick(View v) {
+                MediaControl.handleAction(MainActivity.this, KeyMap.PREV);
+            }
+        });
+        if (btnNext != null) btnNext.setOnClickListener(new View.OnClickListener() {
+            @Override public void onClick(View v) {
+                MediaControl.handleAction(MainActivity.this, KeyMap.NEXT);
+            }
         });
     }
 

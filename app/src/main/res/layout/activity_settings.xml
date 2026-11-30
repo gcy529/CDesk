@@ -54,6 +54,10 @@
             android:layout_width="match_parent" android:layout_height="52dp"
             android:layout_marginTop="10dp" android:text="@string/settings_player_title" />
 
+        <Button android:id="@+id/btnSetInput"
+            android:layout_width="match_parent" android:layout_height="52dp"
+            android:layout_marginTop="10dp" android:text="@string/settings_input_devices" />
+
         <Button android:id="@+id/btnSetUpdate"
             android:layout_width="match_parent" android:layout_height="52dp"
             android:layout_marginTop="10dp" android:text="@string/settings_check_update" />

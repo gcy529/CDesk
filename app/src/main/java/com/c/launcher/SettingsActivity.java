@@ -1,6 +1,7 @@
 package com.c.launcher;
 
 import android.app.Activity;
+import android.app.AlertDialog;
 import android.content.Context;
 import android.content.Intent;
 import android.content.SharedPreferences;
@@ -10,6 +11,7 @@ import android.view.View;
 import android.view.ViewGroup;
 import android.widget.Button;
 import android.widget.LinearLayout;
+import android.widget.ScrollView;
 import android.widget.TextView;
 import android.widget.Toast;
 
@@ -49,6 +51,7 @@ public class SettingsActivity extends Activity {
         final Button btnOrient = (Button) findViewById(R.id.btnSetOrient);
         Button btnLang = (Button) findViewById(R.id.btnSetLang);
         Button btnPlayer = (Button) findViewById(R.id.btnSetPlayer);
+        final Button btnInput = (Button) findViewById(R.id.btnSetInput);
         Button btnUpdate = (Button) findViewById(R.id.btnSetUpdate);
         Button btnDisclaimer = (Button) findViewById(R.id.btnSetDisclaimer);
         Button btnCore = (Button) findViewById(R.id.btnSetCore);
@@ -56,10 +59,15 @@ public class SettingsActivity extends Activity {
         final Button btnCleanup = (Button) findViewById(R.id.btnSetCleanup);
         final Button btnBack = (Button) findViewById(R.id.btnSetBack);
 
-        Button[] all = new Button[] { btnFilter, btnCore, btnWall, btnOrient, btnLang, btnPlayer, btnUpdate, btnDisclaimer, btnLog, btnCleanup, btnBack };
+        Button[] all = new Button[] { btnFilter, btnCore, btnWall, btnOrient, btnLang, btnPlayer, btnInput, btnUpdate, btnDisclaimer, btnLog, btnCleanup, btnBack };
         for (int i = 0; i < all.length; i++) {
             if (all[i] != null) ThemeManager.styleButton(all[i], p);
         }
+
+        if (btnInput != null) btnInput.setOnClickListener(new View.OnClickListener() {
+            @Override public void onClick(View v) { showInputDevices(); }
+        });
+        CLog.i("input devices: " + InputDevices.summary());
 
         btnFilter.setText(ContentFilter.enabled(this)
                 ? R.string.settings_filter_on : R.string.settings_filter_off);
@@ -294,6 +302,22 @@ public class SettingsActivity extends Activity {
         return getString(mode == Screen.ORIENT_AUTO ? R.string.settings_orient_auto
                 : mode == Screen.ORIENT_PORTRAIT ? R.string.settings_orient_portrait
                 : R.string.settings_orient_landscape);
+    }
+
+    private void showInputDevices() {
+        String text = InputDevices.describe() + "\n" + KeyMap.describe();
+        ScrollView sv = new ScrollView(this);
+        TextView tv = new TextView(this);
+        tv.setText(text);
+        tv.setTextSize(12f);
+        tv.setPadding(24, 16, 24, 16);
+        tv.setTextIsSelectable(true);
+        sv.addView(tv);
+        new AlertDialog.Builder(this)
+                .setTitle(R.string.settings_input_devices)
+                .setView(sv)
+                .setPositiveButton(android.R.string.ok, null)
+                .show();
     }
 
     private Button mkToggle(LinearLayout box, String label) {

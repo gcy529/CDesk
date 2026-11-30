@@ -2,12 +2,15 @@ package com.c.launcher;
 
 import android.os.Bundle;
 import android.view.Gravity;
+import android.view.KeyEvent;
 import android.view.View;
 import android.view.ViewGroup;
 import android.widget.Button;
 import android.widget.LinearLayout;
 import android.widget.TextView;
 import android.widget.Toast;
+
+import java.util.ArrayList;
 
 /**
  * 音乐壳：导入用户自己的音频列表（M3U / TXT / JSON），点条目播放。
@@ -112,9 +115,27 @@ public class MusicShellActivity extends BaseShellActivity implements MusicKernel
 
     private void play(PlaylistParser.Item it) {
         current = items.indexOf(it);
+        syncQueue();
         MusicKernel.get(this).play(it.url, it.name, false);
         History.push(this, it.name, it.url, "music", 0);
         syncNow();
+    }
+
+    private void syncQueue() {
+        ArrayList<String> u = new ArrayList<String>();
+        ArrayList<String> t = new ArrayList<String>();
+        for (PlaylistParser.Item x : items) {
+            if (x.url == null) continue;
+            u.add(x.url);
+            t.add(x.name == null ? "" : x.name);
+        }
+        MusicKernel.get(this).setQueue(u, t);
+    }
+
+    @Override
+    public boolean onKeyDown(int keyCode, KeyEvent event) {
+        if (MediaControl.handle(this, keyCode)) return true;
+        return super.onKeyDown(keyCode, event);
     }
 
     /** 上/下一首：跳过分组头（url 为 null 的条目） */
