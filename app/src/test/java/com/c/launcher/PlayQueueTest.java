@@ -127,4 +127,117 @@ public class PlayQueueTest {
         q.setIndex(1);
         assertEquals(1, q.index());
     }
+
+    @Test
+    public void setLoopStillMapsToLegacyModes() {
+        PlayQueue q = new PlayQueue();
+        q.set(urls(), titles(), false);
+        assertEquals(PlayQueue.MODE_LOOP, q.mode());
+        assertTrue(q.loop());
+        q.setLoop(false);
+        assertEquals(PlayQueue.MODE_SEQUENCE, q.mode());
+        assertFalse(q.loop());
+        q.setLoop(true);
+        assertEquals(PlayQueue.MODE_LOOP, q.mode());
+    }
+
+    @Test
+    public void modeCyclesThroughFourModes() {
+        PlayQueue q = new PlayQueue();
+        q.set(urls(), titles(), false);
+        q.setMode(PlayQueue.MODE_SEQUENCE);
+        int[] want = { PlayQueue.MODE_SINGLE, PlayQueue.MODE_LOOP,
+                PlayQueue.MODE_SHUFFLE, PlayQueue.MODE_SEQUENCE };
+        for (int i = 0; i < want.length; i++) {
+            q.setMode(q.nextMode());
+            assertEquals(want[i], q.mode());
+        }
+        q.setMode(99);
+        assertEquals(PlayQueue.MODE_LOOP, q.mode());
+    }
+
+    @Test
+    public void singleModeReplaysOnAutoButSkipsOnManualNext() {
+        PlayQueue q = new PlayQueue();
+        q.set(urls(), titles(), false);
+        q.setMode(PlayQueue.MODE_SINGLE);
+        q.setIndex(1);
+        assertEquals(1, q.autoNextIndex());
+        assertEquals(2, q.nextIndex());
+        assertEquals(0, q.prevIndex());
+        assertTrue(q.hasNext());
+        assertTrue(q.hasPrev());
+    }
+
+    @Test
+    public void sequenceModeStopsAtLastTrack() {
+        PlayQueue q = new PlayQueue();
+        q.set(urls(), titles(), false);
+        q.setMode(PlayQueue.MODE_SEQUENCE);
+        q.setIndex(2);
+        assertEquals(-1, q.autoNextIndex());
+        assertFalse(q.hasNext());
+        q.setIndex(0);
+        assertEquals(-1, q.prevIndex());
+        assertFalse(q.hasPrev());
+    }
+
+    @Test
+    public void shuffleNeverRepeatsCurrentAndStaysInRange() {
+        PlayQueue q = new PlayQueue();
+        q.set(urls(), titles(), false);
+        q.setRandom(new java.util.Random(7));
+        q.setMode(PlayQueue.MODE_SHUFFLE);
+        q.setIndex(0);
+        java.util.Set<Integer> seen = new java.util.HashSet<Integer>();
+        for (int i = 0; i < 12; i++) {
+            int cur = q.index();
+            int next = q.nextIndex();
+            assertTrue(next >= 0 && next < q.size());
+            assertTrue(next != cur);
+            seen.add(next);
+            q.setIndex(next);
+        }
+        assertTrue(seen.size() > 1);
+    }
+
+    @Test
+    public void shuffleWithSingleTrackReturnsThatTrack() {
+        PlayQueue q = new PlayQueue();
+        q.set(new ArrayList<String>(Arrays.asList("only")),
+                new ArrayList<String>(Arrays.asList("Only")), false);
+        q.setMode(PlayQueue.MODE_SHUFFLE);
+        q.setIndex(0);
+        assertEquals(0, q.nextIndex());
+        assertEquals(0, q.prevIndex());
+        assertEquals(0, q.autoNextIndex());
+    }
+
+    @Test
+    public void containsAndDetachTrackQueueMembership() {
+        PlayQueue q = new PlayQueue();
+        q.set(urls(), titles(), false);
+        assertTrue(q.contains("b"));
+        assertFalse(q.contains("nope"));
+        assertFalse(q.contains(null));
+        q.syncTo("b");
+        assertEquals(1, q.index());
+        q.detach();
+        assertEquals(-1, q.index());
+        assertEquals(3, q.size());
+    }
+
+    @Test
+    public void setQueueKeepsModeAndRebuildsShuffle() {
+        PlayQueue q = new PlayQueue();
+        q.set(urls(), titles(), false);
+        q.setMode(PlayQueue.MODE_SHUFFLE);
+        q.set(urls(), titles(), false);
+        assertEquals(PlayQueue.MODE_SHUFFLE, q.mode());
+        assertEquals(-1, q.index());
+        q.setIndex(0);
+        int next = q.nextIndex();
+        assertTrue(next >= 0 && next < 3);
+        assertTrue(next != 0);
+    }
 }

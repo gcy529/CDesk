@@ -31,6 +31,7 @@ public class RadioHomeActivity extends Activity {
     private TextView tvState;
     private BaseAdapter adapter;
     private ListView list;
+    private MusicKernel.ModeListener modeListener;
 
     @Override protected void attachBaseContext(android.content.Context base) {
         super.attachBaseContext(LangManager.wrap(base));
@@ -66,6 +67,7 @@ public class RadioHomeActivity extends Activity {
         wireFilter(R.id.btnRadioAll, null);
         wireFilter(R.id.btnRadioCn, true);
         wireFilter(R.id.btnRadioIntl, false);
+        wireModeButton();
 
         // 进页把焦点落在列表，遥控器上/下直接选台，上键可回顶部按钮。
         list.post(new Runnable() {
@@ -82,6 +84,31 @@ public class RadioHomeActivity extends Activity {
             if (list != null && TvNav.rescueKey(this, e, list)) return true;
         }
         return super.dispatchKeyEvent(e);
+    }
+
+    private void wireModeButton() {
+        final android.widget.Button btn = (android.widget.Button) findViewById(R.id.btnPlayMode);
+        modeListener = new MusicKernel.ModeListener() {
+            @Override public void onModeChanged(int mode) {
+                if (isFinishing() || btn == null) return;
+                btn.setText(getString(R.string.play_mode_full,
+                        getString(MusicKernel.modeLabelRes(mode))));
+            }
+        };
+        if (btn != null) {
+            try { ThemeManager.styleButton(btn, ThemeManager.current(this)); } catch (Throwable ignored) { }
+            btn.setOnClickListener(new View.OnClickListener() {
+                @Override public void onClick(View v) {
+                    MusicKernel.get(RadioHomeActivity.this).cyclePlayMode();
+                }
+            });
+        }
+        MusicKernel.get(this).addModeListener(modeListener);
+    }
+
+    @Override protected void onDestroy() {
+        if (modeListener != null) MusicKernel.get(this).removeModeListener(modeListener);
+        super.onDestroy();
     }
 
     private void wireFilter(int id, final Boolean cn) {

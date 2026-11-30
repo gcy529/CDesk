@@ -284,4 +284,9 @@
     <string name="live_default_channel_hint">填频道名，如 CCTV-1，打开直播直接播</string>
     <string name="vod_cats_title">分类</string>
     <string name="settings_input_devices">输入设备与按键映射</string>
+    <string name="play_mode_sequence">顺序</string>
+    <string name="play_mode_single">单曲</string>
+    <string name="play_mode_loop">循环</string>
+    <string name="play_mode_shuffle">随机</string>
+    <string name="play_mode_full">模式：%1$s</string>
 </resources>

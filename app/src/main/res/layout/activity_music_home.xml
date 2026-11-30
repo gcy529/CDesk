@@ -59,6 +59,17 @@
             android:textSize="14sp"
             android:text="@string/musicpg_js"
             android:visibility="gone" />
+
+        <Button
+            android:id="@+id/btnPlayMode"
+            android:layout_width="wrap_content"
+            android:layout_height="52dp"
+            android:layout_marginLeft="12dp"
+            android:paddingLeft="20dp"
+            android:paddingRight="20dp"
+            android:textSize="14sp"
+            android:text="@string/play_mode_loop"
+            android:nextFocusDown="@+id/lvMusic" />
     </LinearLayout>
 
     <!-- 花音源搜索框：填了音源地址才显示，不干扰内置电台 -->

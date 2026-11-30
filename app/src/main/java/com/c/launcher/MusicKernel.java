@@ -32,6 +32,14 @@ public final class MusicKernel {
         void onStateChanged(boolean playing, String title, String url, boolean live);
     }
 
+    public interface ModeListener {
+        void onModeChanged(int mode);
+    }
+
+    private static final String PREFS_MUSIC = "cdesk_music";
+    private static final String KEY_MODE = "play_mode";
+    private static final int MAX_ERROR_SKIP = 3;
+
     private static MusicKernel instance;
 
     private final Context ctx;
@@ -44,30 +52,32 @@ public final class MusicKernel {
     private boolean paused = false;
     private final Handler ui = new Handler(Looper.getMainLooper());
     private final java.util.List<Listener> listeners = new java.util.ArrayList<Listener>();
+    private final java.util.List<ModeListener> modeListeners = new java.util.ArrayList<ModeListener>();
 
     private final PlayQueue queue = new PlayQueue();
+    private int errStreak = 0;
+    private boolean skippingOnError = false;
 
-    private Runnable onCompletedCb;
-    private Runnable onErrorCb;
     private final ExoPlayer.Listener playerListener = new ExoPlayer.Listener() {
         @Override public void onPlaybackStateChanged(int state) {
             if (state == ExoPlayer.STATE_ENDED) {
-                final Runnable cb = onCompletedCb;
-                if (cb != null) ui.post(new Runnable() {
-                    @Override public void run() { cb.run(); }
+                ui.post(new Runnable() {
+                    @Override public void run() { onPlaybackComplete(); }
                 });
             }
         }
         @Override public void onPlayerError(PlaybackException e) {
-            final Runnable cb = onErrorCb;
-            if (cb != null) ui.post(new Runnable() {
-                @Override public void run() { cb.run(); }
+            ui.post(new Runnable() {
+                @Override public void run() { onPlaybackError(); }
             });
         }
     };
 
     private MusicKernel(Context c) {
         this.ctx = c.getApplicationContext();
+        int saved = this.ctx.getSharedPreferences(PREFS_MUSIC, Context.MODE_PRIVATE)
+                .getInt(KEY_MODE, PlayQueue.MODE_LOOP);
+        queue.setMode(saved);
     }
 
     public static synchronized MusicKernel get(Context c) {
@@ -78,11 +88,77 @@ public final class MusicKernel {
     public void addListener(Listener l) { listeners.add(l); }
     public void removeListener(Listener l) { listeners.remove(l); }
 
-    /** 播放完成回调（主线程），音乐壳用它实现自动跳下一首 */
-    public void setOnCompleted(Runnable r) { onCompletedCb = r; }
+    public synchronized void addModeListener(ModeListener l) {
+        if (l == null || modeListeners.contains(l)) return;
+        modeListeners.add(l);
+        final int m = queue.mode();
+        ui.post(new Runnable() {
+            @Override public void run() {
+                try { l.onModeChanged(m); } catch (Throwable ignored) { }
+            }
+        });
+    }
 
-    /** 播放出错回调（主线程），音乐壳用它实现失败跳下一首 */
-    public void setOnError(Runnable r) { onErrorCb = r; }
+    public synchronized void removeModeListener(ModeListener l) { modeListeners.remove(l); }
+
+    public synchronized int playMode() { return queue.mode(); }
+
+    public synchronized void setPlayMode(int mode) {
+        queue.setMode(mode);
+        ctx.getSharedPreferences(PREFS_MUSIC, Context.MODE_PRIVATE)
+                .edit().putInt(KEY_MODE, queue.mode()).commit();
+        notifyModeListeners();
+    }
+
+    public synchronized int cyclePlayMode() {
+        setPlayMode(queue.nextMode());
+        return queue.mode();
+    }
+
+    public static int modeLabelRes(int mode) {
+        switch (mode) {
+            case PlayQueue.MODE_SEQUENCE: return R.string.play_mode_sequence;
+            case PlayQueue.MODE_SINGLE: return R.string.play_mode_single;
+            case PlayQueue.MODE_SHUFFLE: return R.string.play_mode_shuffle;
+            default: return R.string.play_mode_loop;
+        }
+    }
+
+    public synchronized void onPlaybackComplete() {
+        if (queue.size() == 0 || queue.index() < 0) return;
+        int next = queue.autoNextIndex();
+        if (next < 0) {
+            pause();
+            return;
+        }
+        playAt(next);
+    }
+
+    public synchronized void onPlaybackError() {
+        if (queue.size() < 2 || queue.index() < 0) return;
+        errStreak++;
+        if (errStreak > MAX_ERROR_SKIP) {
+            errStreak = 0;
+            return;
+        }
+        int next = queue.nextIndex();
+        if (next >= 0 && next != queue.index()) {
+            skippingOnError = true;
+            try { playAt(next); } finally { skippingOnError = false; }
+        }
+    }
+
+    private void notifyModeListeners() {
+        final int m = queue.mode();
+        final java.util.List<ModeListener> copy = new java.util.ArrayList<ModeListener>(modeListeners);
+        ui.post(new Runnable() {
+            @Override public void run() {
+                for (ModeListener l : copy) {
+                    try { l.onModeChanged(m); } catch (Throwable ignored) { }
+                }
+            }
+        });
+    }
 
     /** 让 PlayerActivity 把现成 ExoPlayer 转交给内核（仅 API≥21 时会调用） */
     public synchronized void handoff(ExoPlayer p, String u, String t, boolean isLive) {
@@ -95,7 +171,8 @@ public final class MusicKernel {
         url = u == null ? "" : u;
         title = t == null ? "" : t;
         live = isLive;
-        queue.syncTo(url);
+        syncQueueTo(url);
+        errStreak = 0;
         paused = false;
         notifyListeners();
         CLog.i("kernel handoff url=" + url + " live=" + live);
@@ -107,7 +184,8 @@ public final class MusicKernel {
             url = u == null ? "" : u;
             title = t == null ? "" : t;
             live = isLive;
-            queue.syncTo(url);
+            syncQueueTo(url);
+            if (!skippingOnError) errStreak = 0;
 
             if (PlayerFactory.isExoAvailable()) {
                 if (player == null) {
@@ -151,18 +229,16 @@ public final class MusicKernel {
                 legacyMp = PlayerFactory.createLegacy(ctx);
                 legacyMp.setOnCompletionListener(new MediaPlayer.OnCompletionListener() {
                     @Override public void onCompletion(MediaPlayer mp) {
-                        final Runnable cb = onCompletedCb;
-                        if (cb != null) ui.post(new Runnable() {
-                            @Override public void run() { cb.run(); }
+                        ui.post(new Runnable() {
+                            @Override public void run() { onPlaybackComplete(); }
                         });
                     }
                 });
                 legacyMp.setOnErrorListener(new MediaPlayer.OnErrorListener() {
                     @Override public boolean onError(MediaPlayer mp, int what, int extra) {
                         CLog.e("kernel legacy error what=" + what + " extra=" + extra);
-                        final Runnable cb = onErrorCb;
-                        if (cb != null) ui.post(new Runnable() {
-                            @Override public void run() { cb.run(); }
+                        ui.post(new Runnable() {
+                            @Override public void run() { onPlaybackError(); }
                         });
                         return true;
                     }
@@ -218,6 +294,8 @@ public final class MusicKernel {
         title = "";
         paused = false;
         live = false;
+        queue.detach();
+        errStreak = 0;
         notifyListeners();
     }
 
@@ -260,6 +338,11 @@ public final class MusicKernel {
     public synchronized void setQueue(java.util.List<String> u, java.util.List<String> t, boolean isLive) {
         queue.set(u, t, isLive);
         queue.syncTo(url);
+    }
+
+    private void syncQueueTo(String u) {
+        if (queue.contains(u)) queue.syncTo(u);
+        else queue.detach();
     }
 
     public synchronized void setQueueLoop(boolean loop) { queue.setLoop(loop); }

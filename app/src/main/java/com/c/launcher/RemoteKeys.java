@@ -36,6 +36,7 @@ public final class RemoteKeys {
     public static final String PREV = "PREV";
     public static final String NEXT = "NEXT";
     public static final String PLAYPAUSE = "PLAYPAUSE";
+    public static final String MODE = "MODE";
 
     private static WeakReference<Activity> resumed = new WeakReference<Activity>(null);
 
@@ -61,6 +62,10 @@ public final class RemoteKeys {
         if (PREV.equals(code)) return MediaControl.handleAction(ctx, KeyMap.PREV);
         if (NEXT.equals(code)) return MediaControl.handleAction(ctx, KeyMap.NEXT);
         if (PLAYPAUSE.equals(code)) return MediaControl.handleAction(ctx, KeyMap.PLAY_PAUSE);
+        if (MODE.equals(code)) {
+            MusicKernel.get(ctx).cyclePlayMode();
+            return true;
+        }
 
         final int keyCode = mapKey(code);
         if (keyCode < 0) return false;

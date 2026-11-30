@@ -262,4 +262,9 @@
     <string name="guardian_perf_unknown">未知</string>
     <string name="guardian_perf_close">關閉</string>
     <string name="settings_input_devices">輸入設備與按鍵映射</string>
+    <string name="play_mode_sequence">順序</string>
+    <string name="play_mode_single">單曲</string>
+    <string name="play_mode_loop">循環</string>
+    <string name="play_mode_shuffle">隨機</string>
+    <string name="play_mode_full">播放模式：%1$s</string>
 </resources>

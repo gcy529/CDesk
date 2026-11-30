@@ -8,7 +8,6 @@ import android.view.ViewGroup;
 import android.widget.Button;
 import android.widget.LinearLayout;
 import android.widget.TextView;
-import android.widget.Toast;
 
 import java.util.ArrayList;
 
@@ -19,12 +18,13 @@ import java.util.ArrayList;
  * PlayerActivity 内核一致；API < 21 的老车机由 MusicKernel 内部回退原生。
  * UI 上保留音乐专属的底部控制条（上一首 / 播放暂停 / 下一首）。
  */
-public class MusicShellActivity extends BaseShellActivity implements MusicKernel.Listener {
+public class MusicShellActivity extends BaseShellActivity
+        implements MusicKernel.Listener, MusicKernel.ModeListener {
 
     private LinearLayout controlBar;
     private TextView tvNow;
+    private Button btnMode;
     private int current = -1;
-    private int errStreak = 0;
 
     @Override protected String prefKey() { return "music_src"; }
 
@@ -41,19 +41,7 @@ public class MusicShellActivity extends BaseShellActivity implements MusicKernel
         buildControls();
         MusicKernel k = MusicKernel.get(this);
         k.addListener(this);
-        k.setOnCompleted(new Runnable() {
-            @Override public void run() { step(1); }
-        });
-        k.setOnError(new Runnable() {
-            @Override public void run() {
-                errStreak++;
-                if (errStreak < 3) { step(1); return; }
-                Toast.makeText(MusicShellActivity.this, R.string.shell_play_failed, Toast.LENGTH_SHORT).show();
-                NetDiag.diag(MusicKernel.get(MusicShellActivity.this).url(), new NetDiag.Sink() {
-                    @Override public void line(String s) { CLog.i("music diag: " + s); }
-                });
-            }
-        });
+        k.addModeListener(this);
         syncNow();
     }
 
@@ -81,6 +69,13 @@ public class MusicShellActivity extends BaseShellActivity implements MusicKernel
         controlBar.addView(pp);
         controlBar.addView(next);
 
+        btnMode = mkButton(getString(R.string.play_mode_loop));
+        btnMode.setTextSize(13f);
+        LinearLayout.LayoutParams mlp = new LinearLayout.LayoutParams(dp(112), dp(46));
+        mlp.leftMargin = dp(8);
+        btnMode.setLayoutParams(mlp);
+        controlBar.addView(btnMode);
+
         prev.setOnClickListener(new View.OnClickListener() {
             @Override public void onClick(View v) { step(-1); }
         });
@@ -90,6 +85,11 @@ public class MusicShellActivity extends BaseShellActivity implements MusicKernel
         pp.setOnClickListener(new View.OnClickListener() {
             @Override public void onClick(View v) {
                 MusicKernel.get(MusicShellActivity.this).toggle();
+            }
+        });
+        btnMode.setOnClickListener(new View.OnClickListener() {
+            @Override public void onClick(View v) {
+                MusicKernel.get(MusicShellActivity.this).cyclePlayMode();
             }
         });
 
@@ -138,21 +138,24 @@ public class MusicShellActivity extends BaseShellActivity implements MusicKernel
         return super.onKeyDown(keyCode, event);
     }
 
-    /** 上/下一首：跳过分组头（url 为 null 的条目） */
+    /** 上/下一首：由内核按当前播放模式决定目标曲目 */
     private void step(int dir) {
-        if (items.isEmpty()) return;
-        int start = current < 0 ? (dir > 0 ? -1 : 0) : current;
-        int i = start;
-        for (int guard = 0; guard < items.size(); guard++) {
-            i += dir;
-            if (i < 0) i = items.size() - 1;
-            if (i >= items.size()) i = 0;
-            if (items.get(i).url != null) { play(items.get(i)); return; }
+        MusicKernel k = MusicKernel.get(this);
+        if (dir > 0) k.playNext(); else k.playPrev();
+        syncCurrentFromKernel();
+    }
+
+    private void syncCurrentFromKernel() {
+        String u = MusicKernel.get(this).url();
+        for (int i = 0; i < items.size(); i++) {
+            PlaylistParser.Item it = items.get(i);
+            if (it.url != null && it.url.equals(u)) { current = i; return; }
         }
     }
 
     /** 同步当前曲名到控制条 */
     private void syncNow() {
+        syncCurrentFromKernel();
         if (tvNow == null) return;
         String t = MusicKernel.get(this).title();
         if (t.length() == 0) {
@@ -164,8 +167,14 @@ public class MusicShellActivity extends BaseShellActivity implements MusicKernel
 
     @Override
     public void onStateChanged(boolean playing, String title, String url, boolean live) {
-        if (playing) errStreak = 0;
         syncNow();
+    }
+
+    @Override
+    public void onModeChanged(int mode) {
+        if (btnMode == null || isFinishing()) return;
+        btnMode.setText(getString(R.string.play_mode_full,
+                getString(MusicKernel.modeLabelRes(mode))));
     }
 
     @Override
@@ -179,8 +188,7 @@ public class MusicShellActivity extends BaseShellActivity implements MusicKernel
     protected void onDestroy() {
         MusicKernel k = MusicKernel.get(this);
         k.removeListener(this);
-        k.setOnCompleted(null);
-        k.setOnError(null);
+        k.removeModeListener(this);
         super.onDestroy();
     }
 }

@@ -434,6 +434,7 @@ public class MainActivity extends Activity {
     @Override
     protected void onDestroy() {
         if (miniListener != null) MusicKernel.get(this).removeListener(miniListener);
+        if (miniModeListener != null) MusicKernel.get(this).removeModeListener(miniModeListener);
         ui.removeCallbacks(clockTick);
         super.onDestroy();
     }
@@ -972,6 +973,7 @@ public class MainActivity extends Activity {
     }
 
     private MusicKernel.Listener miniListener;
+    private MusicKernel.ModeListener miniModeListener;
 
     // ---------- 迷你播放条：音乐/电台在桌面继续播 ----------
     private void wireMiniPlaybar() {
@@ -982,6 +984,7 @@ public class MainActivity extends Activity {
         final TextView btnStop = (TextView) findViewById(R.id.btnMiniStop);
         final TextView btnPrev = (TextView) findViewById(R.id.btnMiniPrev);
         final TextView btnNext = (TextView) findViewById(R.id.btnMiniNext);
+        final TextView btnMode = (TextView) findViewById(R.id.btnMiniMode);
 
         miniListener = new MusicKernel.Listener() {
             @Override public void onStateChanged(boolean playing, String t, String u, boolean isLive) {
@@ -1000,6 +1003,18 @@ public class MainActivity extends Activity {
             }
         };
         MusicKernel.get(this).addListener(miniListener);
+        miniModeListener = new MusicKernel.ModeListener() {
+            @Override public void onModeChanged(int mode) {
+                if (isFinishing() || btnMode == null) return;
+                btnMode.setText(getString(MusicKernel.modeLabelRes(mode)));
+            }
+        };
+        MusicKernel.get(this).addModeListener(miniModeListener);
+        if (btnMode != null) btnMode.setOnClickListener(new View.OnClickListener() {
+            @Override public void onClick(View v) {
+                MusicKernel.get(MainActivity.this).cyclePlayMode();
+            }
+        });
         if (btnPause != null) btnPause.setOnClickListener(new View.OnClickListener() {
             @Override public void onClick(View v) { MusicKernel.get(MainActivity.this).toggle(); }
         });

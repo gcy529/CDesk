@@ -271,4 +271,9 @@
     <string name="remote_hint">手機和本機連同一個 Wi-Fi，掃碼後像遙控器一樣操作桌面</string>
     <string name="remote_qr_hint">手機掃碼，開啟遙控器</string>
     <string name="settings_input_devices">輸入設備與按鍵映射</string>
+    <string name="play_mode_sequence">順序</string>
+    <string name="play_mode_single">單曲</string>
+    <string name="play_mode_loop">循環</string>
+    <string name="play_mode_shuffle">隨機</string>
+    <string name="play_mode_full">播放模式：%1$s</string>
 </resources>

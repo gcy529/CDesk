@@ -42,6 +42,7 @@ public class MusicHomeActivity extends Activity {
     private BaseAdapter adapter;
     private JsSource jsSource;
     private boolean jsLoaded = false;
+    private MusicKernel.ModeListener modeListener;
 
     /** 播放列表加载结果：歌名 + 直链 */
     private static final class PlaylistResult {
@@ -90,10 +91,36 @@ public class MusicHomeActivity extends Activity {
             });
         }
         wireJsSource();
+        wireModeButton();
 
         String api0 = getSharedPreferences(PREFS, MODE_PRIVATE).getString(KEY_API, "");
         if (api0 != null && api0.trim().length() > 0) { loadRemote(api0.trim()); }
         else { scanLocal(); }
+    }
+
+    private void wireModeButton() {
+        final android.widget.Button btn = (android.widget.Button) findViewById(R.id.btnPlayMode);
+        modeListener = new MusicKernel.ModeListener() {
+            @Override public void onModeChanged(int mode) {
+                if (isFinishing() || btn == null) return;
+                btn.setText(getString(R.string.play_mode_full,
+                        getString(MusicKernel.modeLabelRes(mode))));
+            }
+        };
+        if (btn != null) {
+            try { ThemeManager.styleButton(btn, ThemeManager.current(this)); } catch (Throwable ignored) { }
+            btn.setOnClickListener(new View.OnClickListener() {
+                @Override public void onClick(View v) {
+                    MusicKernel.get(MusicHomeActivity.this).cyclePlayMode();
+                }
+            });
+        }
+        MusicKernel.get(this).addModeListener(modeListener);
+    }
+
+    @Override protected void onDestroy() {
+        if (modeListener != null) MusicKernel.get(this).removeModeListener(modeListener);
+        super.onDestroy();
     }
 
     private void askApi() {
