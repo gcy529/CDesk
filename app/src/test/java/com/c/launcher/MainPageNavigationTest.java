@@ -121,7 +121,7 @@ public class MainPageNavigationTest {
         MediaAdapter ma = new MediaAdapter(a);
         Class<?>[] expected = new Class<?>[] {
                 LiveHomeActivity.class, VodHomeActivity.class,
-                MusicHomeActivity.class, LibraryActivity.class, SettingsActivity.class };
+                MusicHomeActivity.class, RadioHomeActivity.class, SettingsActivity.class };
 
         assertEquals("卡片数与路由表必须一样长", expected.length, ma.getCount());
         for (int pos = 0; pos < ma.getCount(); pos++) {
