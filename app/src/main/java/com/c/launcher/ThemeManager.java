@@ -172,16 +172,31 @@ public class ThemeManager {
         anim.start();
     }
 
-    /** 统一的胶囊按钮样式：浅色底用黑 8%，深色底用白 10%，描边跟强调色 */
+    /** 统一的胶囊按钮样式：浅色底用黑 8%，深色底用白 10%，描边跟强调色。
+     *  必须带 state_focused：之前只给了一张平底 drawable，遥控器把焦点移上来
+     *  屏幕上毫无变化，用户以为「点不到」，其实焦点已经到了、只是看不见。 */
     public static void styleButton(android.widget.Button b, Palette p) {
         if (b == null || p == null) return;
-        android.graphics.drawable.GradientDrawable g = new android.graphics.drawable.GradientDrawable();
-        g.setCornerRadius(999);
-        g.setColor(p.isLight ? 0x14000000 : 0x1AFFFFFF);
-        g.setStroke(2, p.accent);
-        b.setBackgroundDrawable(g);
+        android.graphics.drawable.StateListDrawable sl =
+                new android.graphics.drawable.StateListDrawable();
+        sl.addState(new int[] { android.R.attr.state_focused }, pill(p.accentSoft, p.accent, 3));
+        int pressedFill = (p.accent & 0x00FFFFFF) | 0xAA000000;
+        sl.addState(new int[] { android.R.attr.state_pressed }, pill(pressedFill, p.accent, 3));
+        int baseFill = p.isLight ? 0x14000000 : 0x1AFFFFFF;
+        int baseStroke = (p.accent & 0x00FFFFFF) | 0x33000000;
+        sl.addState(new int[] { }, pill(baseFill, baseStroke, 2));
+        b.setBackgroundDrawable(sl);
         // 文字跟正文同色：之前整页按钮都是强调色（紫），跟旁边的字两套颜色，很突兀
         b.setTextColor(p.fg);
+    }
+
+    private static android.graphics.drawable.GradientDrawable pill(int fill, int stroke, int width) {
+        android.graphics.drawable.GradientDrawable g =
+                new android.graphics.drawable.GradientDrawable();
+        g.setCornerRadius(999);
+        g.setColor(fill);
+        g.setStroke(width, stroke);
+        return g;
     }
 
     public static int interpolate(int from, int to, float t) {

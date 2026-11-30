@@ -134,6 +134,13 @@ public class MainActivity extends Activity {
                 tvVersion.setText("b" + getPackageManager()
                         .getPackageInfo(getPackageName(), 0).versionName);
             } catch (Exception ignored) { }
+            // 日志兜底入口：设置页进不去时，长按左上角版本号也能看日志。
+            tvVersion.setOnLongClickListener(new View.OnLongClickListener() {
+                @Override public boolean onLongClick(View v) {
+                    startActivity(new Intent(MainActivity.this, LogViewActivity.class));
+                    return true;
+                }
+            });
         }
         bgTop = findViewById(R.id.bgTop);
         bgBottom = findViewById(R.id.bgBottom);
@@ -237,7 +244,7 @@ public class MainActivity extends Activity {
                 Class<?> t = "settings".equals(type) ? SettingsActivity.class
                         : "live".equals(type) ? LiveHomeActivity.class
                         : "audio".equals(type) ? MusicHomeActivity.class
-                        : "library".equals(type) ? LibraryActivity.class
+                        : "radio".equals(type) ? RadioHomeActivity.class
                         : VodHomeActivity.class;
                 CLog.i("open shell " + t.getSimpleName());
                 startActivity(new Intent(MainActivity.this, t));
@@ -293,7 +300,7 @@ public class MainActivity extends Activity {
                     Class<?> target = "settings".equals(type) ? SettingsActivity.class
                             : "live".equals(type) ? LiveHomeActivity.class
                             : "audio".equals(type) ? MusicHomeActivity.class
-                            : "library".equals(type) ? LibraryActivity.class
+                            : "radio".equals(type) ? RadioHomeActivity.class
                             : VodHomeActivity.class;
                     startActivity(new Intent(MainActivity.this, target));
                 } else {
@@ -448,6 +455,21 @@ public class MainActivity extends Activity {
     public static void showUploadBadge(android.content.Context c, boolean on) {
         android.content.SharedPreferences p = c.getSharedPreferences("cdesk_status", 0);
         p.edit().putInt("up", on ? 1 : 0).commit();
+    }
+
+    /** 遥控器方向键/确认键兜底：触摸后焦点被清空时拉回网格，并记录确认键落点。 */
+    @Override
+    public boolean dispatchKeyEvent(KeyEvent e) {
+        if (e.getAction() == KeyEvent.ACTION_DOWN) {
+            if (TvNav.rescueKey(this, e, gridApps)) return true;
+            int k = e.getKeyCode();
+            if (k == KeyEvent.KEYCODE_DPAD_CENTER || k == KeyEvent.KEYCODE_ENTER) {
+                View f = getCurrentFocus();
+                String id = f == null ? "none" : Integer.toString(f.getId());
+                CLog.i("desktop ENTER focus=" + id);
+            }
+        }
+        return super.dispatchKeyEvent(e);
     }
 
     @Override

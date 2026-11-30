@@ -249,6 +249,7 @@
             android:verticalSpacing="10dp"
             android:stretchMode="columnWidth"
             android:clipToPadding="false"
+            android:focusableInTouchMode="true"
             android:nextFocusDown="@+id/btnPalette"
             android:listSelector="@android:color/transparent" />
 

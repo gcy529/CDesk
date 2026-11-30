@@ -40,26 +40,6 @@
             android:text="@string/musicpg_test" />
 
         <Button
-            android:id="@+id/btnRadioCn"
-            android:layout_width="wrap_content"
-            android:layout_height="52dp"
-            android:layout_marginLeft="12dp"
-            android:paddingLeft="20dp"
-            android:paddingRight="20dp"
-            android:textSize="14sp"
-            android:text="@string/musicpg_radio_cn" />
-
-        <Button
-            android:id="@+id/btnRadioIntl"
-            android:layout_width="wrap_content"
-            android:layout_height="52dp"
-            android:layout_marginLeft="12dp"
-            android:paddingLeft="20dp"
-            android:paddingRight="20dp"
-            android:textSize="14sp"
-            android:text="@string/musicpg_radio_intl" />
-
-        <Button
             android:id="@+id/btnMusicLocal"
             android:layout_width="wrap_content"
             android:layout_height="52dp"

@@ -17,11 +17,11 @@ import android.widget.TextView;
  */
 public class MediaAdapter extends BaseAdapter {
 
-    private static final String[] TYPES = new String[] { "live", "video", "audio", "library", "settings" };
+    private static final String[] TYPES = new String[] { "live", "video", "audio", "radio", "settings" };
     /** 卡片：深色玻璃实底 + 彩色描边。之前用 20% 透明色块，在壁纸上几乎隐形（真 bug） */
     private static final int FILL = 0xF2161C2C;
     private static final int[] STROKES = new int[] { 0xFFFF7E9D, 0xFF4D6BFE, 0xFF2DD4BF, 0xFFF59E0B, 0xFFA78BFA };
-    private static final int[] LABELS = new int[] { R.string.live_title, R.string.vod_title, R.string.music_title, R.string.library_title, R.string.settings_card };
+    private static final int[] LABELS = new int[] { R.string.live_title, R.string.vod_title, R.string.music_title, R.string.radio_title, R.string.settings_card };
 
     private final Context ctx;
 
@@ -140,12 +140,16 @@ public class MediaAdapter extends BaseAdapter {
             }
             paint.setStyle(android.graphics.Paint.Style.FILL);
         } else {
-            // 书库：三本书脊
+            // 电台：收音机机身 + 天线 + 喇叭 + 刻度线
+            paint.setStyle(android.graphics.Paint.Style.STROKE);
+            paint.setStrokeWidth(dp(3));
+            cv.drawRoundRect(new android.graphics.RectF(cx - r * 0.9f, cy - r * 0.25f, cx + r * 0.9f, cy + r * 0.72f), dp(6), dp(6), paint);
+            cv.drawLine(cx + r * 0.55f, cy - r * 0.25f, cx + r * 0.85f, cy - r * 0.85f, paint);
             paint.setStyle(android.graphics.Paint.Style.FILL);
-            for (int k = -1; k <= 1; k++) {
-                float x0 = cx + k * r * 0.62f;
-                cv.drawRoundRect(new android.graphics.RectF(x0 - r * 0.16f, cy - r * 0.72f, x0 + r * 0.16f, cy + r * 0.72f), dp(3), dp(3), paint);
-            }
+            cv.drawCircle(cx - r * 0.38f, cy + r * 0.26f, r * 0.26f, paint);
+            paint.setStyle(android.graphics.Paint.Style.STROKE);
+            cv.drawLine(cx + r * 0.12f, cy + r * 0.16f, cx + r * 0.62f, cy + r * 0.16f, paint);
+            cv.drawLine(cx + r * 0.12f, cy + r * 0.42f, cx + r * 0.62f, cy + r * 0.42f, paint);
         }
         if (iv != null) {
             iv.setImageBitmap(bmp);

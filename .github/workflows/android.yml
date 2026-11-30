@@ -176,6 +176,7 @@ jobs:
         run: |
           VER=$(grep -oP 'versionName "\K[^"]+' app/build.gradle || echo unknown)
           cp app/build/outputs/apk/debug/*.apk "app/build/outputs/apk/debug/CDesk-${VER}-beta.apk"
+          cp app/build/outputs/apk/debug/*.apk "app/build/outputs/apk/debug/CDesk-latest-beta.apk"
 
       - name: Clean previous beta asset
         if: github.ref == 'refs/heads/beta'

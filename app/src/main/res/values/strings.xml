@@ -104,6 +104,8 @@
     <string name="live_title">频道</string>
     <string name="vod_title">影视</string>
     <string name="music_title">音乐</string>
+    <string name="radio_title">电台</string>
+    <string name="radio_all">全部</string>
     <string name="shell_src_hint">在这里粘贴你自己导入的列表地址</string>
     <string name="shell_load">导入</string>
     <string name="shell_empty">还没导入列表</string>

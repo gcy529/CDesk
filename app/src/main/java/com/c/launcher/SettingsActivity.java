@@ -5,6 +5,7 @@ import android.content.Context;
 import android.content.Intent;
 import android.content.SharedPreferences;
 import android.os.Bundle;
+import android.view.KeyEvent;
 import android.view.View;
 import android.view.ViewGroup;
 import android.widget.Button;
@@ -158,6 +159,32 @@ public class SettingsActivity extends Activity {
         btnBack.setOnClickListener(new View.OnClickListener() {
             @Override public void onClick(View v) { finish(); }
         });
+
+        // 设置页全是竖排按钮：用统一的线性焦点环托管，触摸模式下也保证上下键能走。
+        TvNav.dockable(this, null, all, null);
+        // 进页默认把焦点落在第一个按钮，遥控器第一下就能看见选中态。
+        btnFilter.post(new Runnable() {
+            @Override public void run() {
+                if (getCurrentFocus() == null) btnFilter.requestFocus();
+            }
+        });
+    }
+
+    /** 遥控器按键兜底：焦点被触摸清空时拉回来，并把确认键落点写进日志方便定位。 */
+    @Override
+    public boolean dispatchKeyEvent(KeyEvent e) {
+        if (e.getAction() == KeyEvent.ACTION_DOWN) {
+            if (TvNav.rescueKey(this, e, findViewById(R.id.btnSetFilter))) {
+                return true;
+            }
+            int k = e.getKeyCode();
+            if (k == KeyEvent.KEYCODE_DPAD_CENTER || k == KeyEvent.KEYCODE_ENTER) {
+                View f = getCurrentFocus();
+                String id = f == null ? "none" : Integer.toString(f.getId());
+                CLog.i("settings ENTER focus=" + id);
+            }
+        }
+        return super.dispatchKeyEvent(e);
     }
 
     private SharedPreferences cfg() {

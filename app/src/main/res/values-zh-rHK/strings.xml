@@ -102,6 +102,8 @@
     <string name="live_title">直播</string>
     <string name="vod_title">點播</string>
     <string name="music_title">音樂</string>
+    <string name="radio_title">電台</string>
+    <string name="radio_all">全部</string>
     <string name="shell_src_hint">喺呢度貼上你自己匯入嘅列表網址</string>
     <string name="shell_load">匯入</string>
     <string name="shell_empty">仲未匯入列表</string>

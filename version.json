@@ -1,8 +1,8 @@
 {
-  "version": "0.7.19",
-  "url": "https://github.com/gcy529/CDesk/releases/download/beta/CDesk-0.7.19-beta.apk",
+  "version": "0.7.20",
+  "url": "https://github.com/gcy529/CDesk/releases/download/beta/CDesk-0.7.20-beta.apk",
   "sha256": "",
   "channel": "beta",
   "force": false,
-  "releaseNotes": "全功能版 0.7.19 更新内容：\n- 直播默认频道预填 CCTV-1，频道名双向匹配命中高清/超清/HD 等命名\n- 播放器控制条新增二维码入口，播放中随时可扫码遥控，不再被画面挡住\n- 控制条显示延迟延长至 16 秒，扫码更从容"
+  "releaseNotes": "全功能版 0.7.20 更新内容：\n- 遥控器焦点修复：触摸后按方向键自动拉回选中态，设置页每个按钮都能走到、能点开\n- 按钮聚焦/按下有明显高亮，遥控器移上去不再没反馈\n- 影音入口调整：电台拆成独立页面，书架卡片暂时隐藏\n- 官网 beta 下载改为稳定地址，不再因版本号变化而 404"
 }
