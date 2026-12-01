@@ -248,7 +248,7 @@
             </FrameLayout>
 
             <!-- 左右切换按钮：方向键触发切换 -->
-            <View
+            <FrameLayout
                 android:id="@+id/ivMultiToggleL"
                 android:layout_width="64dp"
                 android:layout_height="wrap_content"
@@ -266,9 +266,9 @@
                     android:text="@string/tv_multi_toggle_l"
                     android:textSize="14sp"
                     android:textColor="@color/accent_text" />
-            </View>
+            </FrameLayout>
 
-            <View
+            <FrameLayout
                 android:id="@+id/ivMultiToggleR"
                 android:layout_width="64dp"
                 android:layout_height="wrap_content"
@@ -286,7 +286,7 @@
                     android:text="@string/tv_multi_toggle_r"
                     android:textSize="14sp"
                     android:textColor="@color/accent_text" />
-            </View>
+            </FrameLayout>
         </LinearLayout>
     </LinearLayout>
 
