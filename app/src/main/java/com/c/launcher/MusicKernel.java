@@ -45,7 +45,7 @@ public final class MusicKernel {
     private final Context ctx;
     private ExoPlayer player;
     private MediaPlayer legacyMp;
-    private boolean legacy = false;
+    private boolean legacyReady;
     private String url = "";
     private String title = "";
     private boolean live = false;
@@ -165,7 +165,6 @@ public final class MusicKernel {
         if (p == null) return;
         if (player == p) return;
         releaseInternal();
-        legacy = false;
         player = p;
         player.addListener(playerListener);
         url = u == null ? "" : u;
@@ -181,6 +180,7 @@ public final class MusicKernel {
     /** 起播/切歌：按 API 级别选播放实现，ExoPlayer 不可用或构建失败则回退 MediaPlayer */
     public void play(String u, String t, boolean isLive) {
         synchronized (this) {
+            releaseLegacy();
             url = u == null ? "" : u;
             title = t == null ? "" : t;
             live = isLive;
@@ -217,78 +217,92 @@ public final class MusicKernel {
             }
 
             // 老设备（API<21）或 ExoPlayer 不可用：走 MediaPlayer 软解
-            legacy = true;
-            legacyPlay(u, t, isLive);
+            legacyPlay(url);
         }
     }
 
     /** MediaPlayer 软解路径：建连、设数据源、准备、起播 */
-    private void legacyPlay(String u, String t, boolean isLive) {
+    private void legacyPlay(String source) {
+        paused = false;
         try {
-            if (legacyMp == null) {
-                legacyMp = PlayerFactory.createLegacy(ctx);
-                legacyMp.setOnCompletionListener(new MediaPlayer.OnCompletionListener() {
-                    @Override public void onCompletion(MediaPlayer mp) {
-                        ui.post(new Runnable() {
-                            @Override public void run() { onPlaybackComplete(); }
-                        });
+            // 每次请求使用独立实例，切歌或停止后到达的回调不能操作新曲目。
+            legacyMp = PlayerFactory.createLegacy(ctx);
+            legacyMp.setOnPreparedListener(new MediaPlayer.OnPreparedListener() {
+                @Override public void onPrepared(MediaPlayer mp) {
+                    synchronized (MusicKernel.this) {
+                        if (mp != legacyMp || legacyReady) return;
+                        legacyReady = true;
+                        if (!paused) mp.start();
+                        notifyListeners();
                     }
-                });
-                legacyMp.setOnErrorListener(new MediaPlayer.OnErrorListener() {
-                    @Override public boolean onError(MediaPlayer mp, int what, int extra) {
-                        CLog.e("kernel legacy error what=" + what + " extra=" + extra);
-                        ui.post(new Runnable() {
-                            @Override public void run() { onPlaybackError(); }
-                        });
-                        return true;
+                }
+            });
+            legacyMp.setOnCompletionListener(new MediaPlayer.OnCompletionListener() {
+                @Override public void onCompletion(MediaPlayer mp) {
+                    synchronized (MusicKernel.this) {
+                        if (mp == legacyMp && legacyReady) onPlaybackComplete();
                     }
-                });
-            }
-            legacyMp.reset();
-            legacyMp.setDataSource(u);
-            legacyMp.prepare();
-            legacyMp.start();
-            paused = false;
+                }
+            });
+            legacyMp.setOnErrorListener(new MediaPlayer.OnErrorListener() {
+                @Override public boolean onError(MediaPlayer mp, int what, int extra) {
+                    synchronized (MusicKernel.this) {
+                        if (mp == legacyMp) {
+                            CLog.e("kernel legacy error what=" + what + " extra=" + extra);
+                            legacyFailed();
+                        }
+                    }
+                    return true;
+                }
+            });
+            legacyMp.setDataSource(source);
+            legacyMp.prepareAsync();
             notifyListeners();
-            CLog.i("kernel legacy play " + url);
-        } catch (Throwable e) {
+        } catch (Exception e) {
             CLog.e("kernel legacy play failed: " + e);
+            legacyFailed();
         }
     }
 
-    public void pause() {
+    private void legacyFailed() {
+        releaseLegacy();
+        notifyListeners();
+        onPlaybackError();
+    }
+
+    public synchronized void pause() {
         if (player != null) {
             player.setPlayWhenReady(false);
             paused = true;
             notifyListeners();
         } else if (legacyMp != null) {
-            legacyMp.pause();
+            if (legacyReady && legacyMp.isPlaying()) legacyMp.pause();
             paused = true;
             notifyListeners();
         }
     }
 
-    public void resume() {
+    public synchronized void resume() {
         if (player != null) {
             player.setPlayWhenReady(true);
             paused = false;
             notifyListeners();
         } else if (legacyMp != null) {
-            legacyMp.start();
+            if (legacyReady) legacyMp.start();
             paused = false;
             notifyListeners();
         }
     }
 
-    public void toggle() {
+    public synchronized void toggle() {
         if (player != null) {
             if (player.getPlayWhenReady()) pause(); else resume();
         } else if (legacyMp != null) {
-            if (legacyMp.isPlaying()) pause(); else resume();
+            if (paused) resume(); else pause();
         }
     }
 
-    public void stop() {
+    public synchronized void stop() {
         releaseInternal();
         url = "";
         title = "";
@@ -299,13 +313,13 @@ public final class MusicKernel {
         notifyListeners();
     }
 
-    public boolean isPlaying() {
+    public synchronized boolean isPlaying() {
         if (player != null) return player.getPlayWhenReady();
-        if (legacyMp != null) return legacyMp.isPlaying();
+        if (legacyMp != null) return legacyReady && legacyMp.isPlaying();
         return false;
     }
 
-    public boolean isPaused() {
+    public synchronized boolean isPaused() {
         if (player != null) return paused && player != null;
         if (legacyMp != null) return paused && legacyMp != null;
         return false;
@@ -315,14 +329,14 @@ public final class MusicKernel {
     public String url() { return url; }
     public boolean live() { return live; }
 
-    public void seekBy(long ms) {
+    public synchronized void seekBy(long ms) {
         if (player != null) {
             long target = player.getCurrentPosition() + ms;
             if (target < 0) target = 0;
             long dur = player.getDuration();
             if (dur > 0 && target > dur) target = dur;
             player.seekTo(target);
-        } else if (legacyMp != null) {
+        } else if (legacyReady) {
             long target = legacyMp.getCurrentPosition() + ms;
             if (target < 0) target = 0;
             int dur = legacyMp.getDuration();
@@ -397,14 +411,14 @@ public final class MusicKernel {
             } catch (Throwable ignored) { }
             player = null;
         }
-        if (legacyMp != null) {
-            try {
-                legacyMp.stop();
-                legacyMp.release();
-            } catch (Throwable ignored) { }
-            legacyMp = null;
-        }
-        legacy = false;
+        releaseLegacy();
+    }
+
+    private void releaseLegacy() {
+        MediaPlayer old = legacyMp;
+        legacyMp = null;
+        legacyReady = false;
+        if (old != null) old.release(); // release is valid even while preparing
     }
 
     private void notifyListeners() {
