@@ -63,16 +63,23 @@ public class SpeedService extends Service {
             running = true;
             createChannelIfNeeded();
             startForeground(NOTIFICATION_ID, buildNotification());
-            startTicker();
+            if (!startTicker()) {
+                running = false;
+                stopForeground(true);
+                stopSelf(startId);
+                return START_NOT_STICKY;
+            }
         }
         return START_STICKY;
     }
 
-    private void startTicker() {
+    private boolean startTicker() {
         if (sOverlay == null) {
             sOverlay = new SpeedOverlay(this);
-            if (!sOverlay.attach() && BuildConfig.DEBUG) {
-                android.util.Log.d("CDesk", "overlay attach failed (permission?)");
+            if (!sOverlay.attach()) {
+                sOverlay = null;
+                android.util.Log.w("CDesk", "speed overlay unavailable");
+                return false;
             }
         } else {
             sOverlay.applyTheme();
@@ -104,6 +111,7 @@ public class SpeedService extends Service {
             }
         };
         handler.post(ticker);
+        return true;
     }
 
     private void createChannelIfNeeded() {
