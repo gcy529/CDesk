@@ -1,13 +1,14 @@
 {
-  "version": "0.3.6.4",
-  "url": "https://github.com/gcy529/CDesk/releases/download/v0.3.6.4/app-debug.apk",
+  "version": "0.3.6.5",
+  "url": "https://github.com/gcy529/CDesk/releases/download/v0.3.6.5/app-debug.apk",
   "channel": "stable",
   "force": false,
-  "releaseNotes": "轻享版 0.3.6.4：三张 4K 壁纸改用 WebP，画质几乎不变，安装包再小约 2MB。",
+  "releaseNotes": "轻享版 0.3.6.5：修复网速悬浮窗无法显示时，后台服务仍持续运行并保留通知的问题。",
   "notice": {
     "id": "2026-11-signature-rotate",
     "title": "签名升级说明",
     "body": "发布密钥曾丢失，已重建并启用新签名。0.3.1 及更早版本、以及本次之前的所有 beta 包，签名与现在不同，必须先卸载再安装。装上本次的包之后，稳定版与 beta 使用同一把签名，后续升级可以直接覆盖，不用再卸载。卸载会清除应用数据，请先备份需要保留的内容。",
     "url": "https://gcy5.cn.mt/#install"
-  }
+  },
+  "sha256": ""
 }
