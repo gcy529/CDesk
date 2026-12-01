@@ -1,8 +1,8 @@
 {
-  "version": "0.7.22",
-  "url": "https://github.com/gcy529/CDesk/releases/download/beta/CDesk-0.7.22-beta.apk",
+  "version": "0.7.22.1",
+  "url": "https://github.com/gcy529/CDesk/releases/download/beta/CDesk-0.7.22.1-beta.apk",
   "sha256": "",
   "channel": "beta",
   "force": false,
-  "releaseNotes": "全功能版 0.7.22 更新内容：\n- 音乐新增顺序 / 单曲循环 / 列表循环 / 随机四种播放模式，一键切换并记忆选择\n- 桌面迷你条、音乐页、电台页、音乐壳与手机遥控网页均可切换并显示当前模式\n- 曲目播完自动按模式连播，播放失败最多连续跳过 3 首\n- 随机播放预生成乱序列表，一轮播完自动重排，不会连续重复同一首"
+  "releaseNotes": "全功能版 0.7.22.1：旧设备使用系统 MediaPlayer 时改为异步准备，避免网络音源等待卡住界面；补齐简繁文案和语言切换。"
 }
