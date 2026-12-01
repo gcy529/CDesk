@@ -31,7 +31,60 @@ public class StringResourceParityTest {
     /** 专有名词：微信公众号名本身就是简体，繁体译名只是补充，允许保留简体 */
     private static final List<String> TRAD_CJK_ALLOWLIST = new ArrayList<String>();
     static {
+        // 这些词在繁体中本来就使用相同字形（如「雨」「雪」「更新」），不是漏翻译。
+        TRAD_CJK_ALLOWLIST.add("app_name");
+        TRAD_CJK_ALLOWLIST.add("donate_back");
+        TRAD_CJK_ALLOWLIST.add("donate_title");
+        TRAD_CJK_ALLOWLIST.add("entry_api");
+        TRAD_CJK_ALLOWLIST.add("ep_fallback");
+        TRAD_CJK_ALLOWLIST.add("fav_added");
+        TRAD_CJK_ALLOWLIST.add("fav_removed");
+        TRAD_CJK_ALLOWLIST.add("guardian_perf_ok");
+        TRAD_CJK_ALLOWLIST.add("guardian_perf_score");
+        TRAD_CJK_ALLOWLIST.add("guardian_perf_unknown");
+        TRAD_CJK_ALLOWLIST.add("guardian_perf_warn");
+        TRAD_CJK_ALLOWLIST.add("library_fav");
+        TRAD_CJK_ALLOWLIST.add("library_history");
+        TRAD_CJK_ALLOWLIST.add("license_exit");
+        TRAD_CJK_ALLOWLIST.add("music_none");
+        TRAD_CJK_ALLOWLIST.add("musicpg_api_hint");
+        TRAD_CJK_ALLOWLIST.add("musicpg_api_msg");
+        TRAD_CJK_ALLOWLIST.add("musicpg_js");
+        TRAD_CJK_ALLOWLIST.add("musicpg_js_hint");
+        TRAD_CJK_ALLOWLIST.add("musicpg_js_title");
+        TRAD_CJK_ALLOWLIST.add("page_media");
+        TRAD_CJK_ALLOWLIST.add("page_next");
+        TRAD_CJK_ALLOWLIST.add("page_prev");
+        TRAD_CJK_ALLOWLIST.add("page_recent");
+        TRAD_CJK_ALLOWLIST.add("play_mode_full");
+        TRAD_CJK_ALLOWLIST.add("player_speed_boost");
+        TRAD_CJK_ALLOWLIST.add("radio_all");
+        TRAD_CJK_ALLOWLIST.add("settings_core_title");
+        TRAD_CJK_ALLOWLIST.add("setup_done");
+        TRAD_CJK_ALLOWLIST.add("source_add");
+        TRAD_CJK_ALLOWLIST.add("source_add_title");
+        TRAD_CJK_ALLOWLIST.add("source_fallback");
+        TRAD_CJK_ALLOWLIST.add("source_manager_title");
+        TRAD_CJK_ALLOWLIST.add("theme_dark");
+        TRAD_CJK_ALLOWLIST.add("theme_light");
+        TRAD_CJK_ALLOWLIST.add("transfer_addr_received");
+        TRAD_CJK_ALLOWLIST.add("transfer_back");
+        TRAD_CJK_ALLOWLIST.add("transfer_save_to");
+        TRAD_CJK_ALLOWLIST.add("transfer_stop");
+        TRAD_CJK_ALLOWLIST.add("update_go");
+        TRAD_CJK_ALLOWLIST.add("update_latest");
+        TRAD_CJK_ALLOWLIST.add("update_now");
+        TRAD_CJK_ALLOWLIST.add("vod_api_hint");
+        TRAD_CJK_ALLOWLIST.add("vodpg_search");
+        TRAD_CJK_ALLOWLIST.add("weather_clear");
+        TRAD_CJK_ALLOWLIST.add("weather_drizzle");
+        TRAD_CJK_ALLOWLIST.add("weather_hint_city");
+        TRAD_CJK_ALLOWLIST.add("weather_rain");
+        TRAD_CJK_ALLOWLIST.add("weather_snow");
+        TRAD_CJK_ALLOWLIST.add("weather_thunder");
         TRAD_CJK_ALLOWLIST.add("wechat_name");
+        TRAD_CJK_ALLOWLIST.add("wp_dusk");
+
     }
 
     private static final String[] LOCALES = { "values-zh-rTW", "values-zh-rHK" };

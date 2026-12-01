@@ -267,4 +267,24 @@
     <string name="play_mode_loop">循環</string>
     <string name="play_mode_shuffle">隨機</string>
     <string name="play_mode_full">播放模式：%1$s</string>
+    <string name="hub_label">互聯遙控</string>
+    <string name="remote_title">手機遙控</string>
+    <string name="remote_idle">遙控未啓動</string>
+    <string name="remote_starting">正在啓動…</string>
+    <string name="remote_running">遙控運行中，手機掃碼即可操作</string>
+    <string name="remote_start">啓動遙控</string>
+    <string name="remote_stop">停止遙控</string>
+    <string name="remote_hint">手機和本機連同一個 Wi-Fi，掃碼後像遙控器一樣操作桌面</string>
+    <string name="remote_qr_hint">手機掃碼，打開遙控器</string>
+    <string name="source_manager_title">多音源管理</string>
+    <string name="source_add">添加音源</string>
+    <string name="source_add_title">添加音源</string>
+    <string name="source_close">關閉</string>
+    <string name="source_name_hint">源名稱（可選）</string>
+    <string name="source_delete_title">刪除音源</string>
+    <string name="source_delete_msg">確定刪除「%1$s」？</string>
+    <string name="source_delete_yes">刪除</string>
+    <string name="live_default_channel">默認頻道</string>
+    <string name="live_default_channel_hint">填頻道名，如 CCTV-1，打開直播直接播</string>
+    <string name="vod_cats_title">分類</string>
 </resources>

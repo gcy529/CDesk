@@ -57,8 +57,8 @@ public class LocaleSwitchEffectTest {
             } catch (Throwable t) {
                 continue;   // 启动问题由 ActivityLaunchSmokeTest 负责报
             }
-            Set<String> simp = collectText(cls);
-            Set<String> trad = collectText(cls);
+            Set<String> simp = collectText(cls, LangManager.SIMP);
+            Set<String> trad = collectText(cls, LangManager.TRAD);
             if (simp.isEmpty() && trad.isEmpty()) continue;
             checked++;
             // 该页在简繁下取到的文字集合若完全一致，说明文字没跟着语言走（硬编码）
@@ -73,29 +73,27 @@ public class LocaleSwitchEffectTest {
     }
 
     /** 分别在简体、繁体下启动页面，收集界面上出现的文字，返回并集 */
-    private Set<String> collectText(Class<? extends Activity> cls) {
+    private Set<String> collectText(Class<? extends Activity> cls, int mode) {
         final Set<String> out = new HashSet<String>();
-        for (int mode : new int[]{LangManager.SIMP, LangManager.TRAD}) {
-            LangManager.setIndex(RuntimeEnvironment.getApplication(), mode);
-            ActivityController<? extends Activity> controller = null;
-            try {
-                Intent intent = new Intent(RuntimeEnvironment.getApplication(), cls);
-                if (cls == PlayerActivity.class) {
-                    intent.putExtra(PlayerActivity.EXTRA_URL, "http://127.0.0.1:1/none.m3u8");
-                    intent.putExtra(PlayerActivity.EXTRA_NAME, "Smoke");
-                } else if (cls == CrashActivity.class) {
-                    intent.putExtra(CrashActivity.EXTRA_MSG, "smoke");
-                }
-                controller = Robolectric.buildActivity(cls, intent);
-                Activity a = controller.setup().get();
-                Shadows.shadowOf(Looper.getMainLooper()).idle();
-                collect(a.getWindow().getDecorView(), out);
-            } catch (Throwable ignored) {
-                // 启动崩溃不在本用例职责内
-            } finally {
-                if (controller != null) {
-                    try { controller.pause().stop().destroy(); } catch (Throwable ignored) { }
-                }
+        LangManager.setIndex(RuntimeEnvironment.getApplication(), mode);
+        ActivityController<? extends Activity> controller = null;
+        try {
+            Intent intent = new Intent(RuntimeEnvironment.getApplication(), cls);
+            if (cls == PlayerActivity.class) {
+                intent.putExtra(PlayerActivity.EXTRA_URL, "http://127.0.0.1:1/none.m3u8");
+                intent.putExtra(PlayerActivity.EXTRA_NAME, "Smoke");
+            } else if (cls == CrashActivity.class) {
+                intent.putExtra(CrashActivity.EXTRA_MSG, "smoke");
+            }
+            controller = Robolectric.buildActivity(cls, intent);
+            Activity a = controller.setup().get();
+            Shadows.shadowOf(Looper.getMainLooper()).idle();
+            collect(a.getWindow().getDecorView(), out);
+        } catch (Throwable ignored) {
+            // 启动崩溃不在本用例职责内
+        } finally {
+            if (controller != null) {
+                try { controller.pause().stop().destroy(); } catch (Throwable ignored) { }
             }
         }
         LangManager.setIndex(RuntimeEnvironment.getApplication(), LangManager.FOLLOW);

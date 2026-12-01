@@ -22,7 +22,7 @@
     <string name="no_apps">找不到應用程式</string>
     <string name="launch_failed">無法開啟</string>
     <string name="donate">打賞</string>
-    <string name="donate_title">支持 C桌面</string>
+    <string name="donate_title">支援 C桌面</string>
     <string name="donate_body">如果這個桌面讓你的老車機、電視盒子多撐了幾年，願意的話請作者喝杯咖啡。</string>
     <string name="donate_note">贊助不解鎖任何功能，所有功能永遠免費。這只是對作者的一點鼓勵。</string>
     <string name="donate_scan_hint">用手機微信掃一掃下方的 QR Code</string>
@@ -224,7 +224,7 @@
     <string name="vodpg_api_title">影視接口地址</string>
     <string name="vodpg_api_msg">填採集接口地址，本應用不內置任何源</string>
     <string name="vodpg_api_hint">採集介面位址，或通用訂閱位址（.json 裡有 sites）</string>
-    <string name="entry_api">接口</string>
+    <string name="entry_api">介面</string>
     <string name="livepg_api_title">頻道源地址</string>
     <string name="livepg_api_msg">一行一個源，支持 m3u 或「頻道名,#genre#」那種 txt。本應用不內置任何源</string>
     <string name="livepg_api_hint">m3u/txt 播放清單位址，或通用訂閱位址（.json 裡有 lives）</string>
@@ -276,4 +276,15 @@
     <string name="play_mode_loop">循環</string>
     <string name="play_mode_shuffle">隨機</string>
     <string name="play_mode_full">播放模式：%1$s</string>
+    <string name="source_manager_title">多音源管理</string>
+    <string name="source_add">新增音源</string>
+    <string name="source_add_title">新增音源</string>
+    <string name="source_close">關閉</string>
+    <string name="source_name_hint">源名稱（可選）</string>
+    <string name="source_delete_title">刪除音源</string>
+    <string name="source_delete_msg">確定刪除「%1$s」？</string>
+    <string name="source_delete_yes">刪除</string>
+    <string name="live_default_channel">預設頻道</string>
+    <string name="live_default_channel_hint">填頻道名，如 CCTV-1，開啟直播直接播</string>
+    <string name="vod_cats_title">分類</string>
 </resources>
