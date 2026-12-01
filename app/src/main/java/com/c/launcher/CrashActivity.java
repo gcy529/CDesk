@@ -12,6 +12,10 @@ import android.widget.Toast;
 
 /** 崩溃兜底页：捕获未处理异常后显示，带复制按钮 */
 public class CrashActivity extends Activity {
+    @Override
+    protected void attachBaseContext(android.content.Context base) {
+        super.attachBaseContext(LangManager.wrap(base));
+    }
 
     public static final String EXTRA_MSG = "msg";
 

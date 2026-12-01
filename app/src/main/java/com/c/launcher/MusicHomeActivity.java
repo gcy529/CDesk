@@ -31,6 +31,10 @@ import java.util.List;
  * 注意：TVBox 那种 .js 源不能直接用，那是给它的爬虫引擎跑的脚本，我们是播放器不是什么都能执行。
  */
 public class MusicHomeActivity extends Activity {
+    @Override
+    protected void attachBaseContext(android.content.Context base) {
+        super.attachBaseContext(LangManager.wrap(base));
+    }
 
     private static final String PREFS = "cdesk_core";
     private static final String KEY_API = "music_api";

@@ -17,6 +17,10 @@ import java.util.List;
 
 /** 点播第二层：分类下的影片列表，滑到底自动翻页 */
 public class VodListActivity extends Activity {
+    @Override
+    protected void attachBaseContext(android.content.Context base) {
+        super.attachBaseContext(LangManager.wrap(base));
+    }
 
     public static final String EXTRA_BASE = "base";
     public static final String EXTRA_TID = "tid";

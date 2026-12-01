@@ -28,6 +28,10 @@ import java.util.List;
  * 之前只取第一条，所以「换了线路还是同一个」。
  */
 public class VodDetailActivity extends Activity {
+    @Override
+    protected void attachBaseContext(android.content.Context base) {
+        super.attachBaseContext(LangManager.wrap(base));
+    }
 
     public static final String EXTRA_BASE = "base";
     public static final String EXTRA_ID = "id";

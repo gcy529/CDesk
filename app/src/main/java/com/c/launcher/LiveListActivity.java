@@ -23,6 +23,10 @@ import java.util.Set;
  * 其余地址作为备用线一起交给播放器 —— 主线路断了它会自己换下一条，不用手点。
  */
 public class LiveListActivity extends Activity {
+    @Override
+    protected void attachBaseContext(android.content.Context base) {
+        super.attachBaseContext(LangManager.wrap(base));
+    }
 
     public static final String EXTRA_INDEX = "index";
     public static final String EXTRA_TITLE = "title";

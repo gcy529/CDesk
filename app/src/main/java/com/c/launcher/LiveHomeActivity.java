@@ -19,6 +19,10 @@ import java.util.List;
 
 /** 直播第一层：分组宫格 */
 public class LiveHomeActivity extends Activity {
+    @Override
+    protected void attachBaseContext(android.content.Context base) {
+        super.attachBaseContext(LangManager.wrap(base));
+    }
 
     private GridView grid;
     private TextView tvState;

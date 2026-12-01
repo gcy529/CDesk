@@ -20,6 +20,10 @@ import java.io.File;
  * 这里如实展示能清理的范围，数字说话。
  */
 public class CleanupActivity extends Activity {
+    @Override
+    protected void attachBaseContext(android.content.Context base) {
+        super.attachBaseContext(LangManager.wrap(base));
+    }
 
     private TextView tvCleanupFreed, tvCleanupRemain, tvCacheUsed, tvCacheTarget;
     private Button btnGo, btnBack;

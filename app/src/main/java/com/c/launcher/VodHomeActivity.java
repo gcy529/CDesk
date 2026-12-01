@@ -27,6 +27,10 @@ import java.util.List;
  * 现在按影视仓的结构拆开：分类 → 列表 → 详情选集 → 播放。
  */
 public class VodHomeActivity extends Activity {
+    @Override
+    protected void attachBaseContext(android.content.Context base) {
+        super.attachBaseContext(LangManager.wrap(base));
+    }
 
     private GridView grid;
     private TextView tvState;
