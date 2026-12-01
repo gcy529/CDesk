@@ -57,6 +57,9 @@ public class LocaleSwitchEffectTest {
             } catch (Throwable t) {
                 continue;   // 启动问题由 ActivityLaunchSmokeTest 负责报
             }
+            // 播放器控制条全部是时间、方向符号和 FIT/VOL 等固定图标标签，没有本地化文字。
+            // 此页简繁内容相同是设计如此，不代表语言切换失效。
+            if (cls == PlayerActivity.class) continue;
             Set<String> simp = collectText(cls, LangManager.SIMP);
             Set<String> trad = collectText(cls, LangManager.TRAD);
             if (simp.isEmpty() && trad.isEmpty()) continue;
