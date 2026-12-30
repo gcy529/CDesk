@@ -94,3 +94,31 @@
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', run);
   else run();
 })();
+
+/* C管家卡片：挂链接并注明正在做最后的触屏与遥控接口（2026-12-30） */
+(function () {
+  function applyButlerCard() {
+    var badge = document.querySelector('.product-card .badge--soon');
+    if (!badge) return;
+    var card = badge.closest('.product-card');
+    if (card) card.classList.remove('product-card--soon');
+    var wrap = badge.parentNode;
+    if (wrap) {
+      var a = document.createElement('a');
+      a.className = 'btn btn--primary';
+      a.href = 'https://github.com/gcy529/cbutler';
+      a.target = '_blank';
+      a.rel = 'noopener';
+      a.textContent = 'C管家 GitHub 主页';
+      wrap.replaceChild(a, badge);
+    }
+    if (card && !card.querySelector('.butler-touch-note')) {
+      var p = document.createElement('p');
+      p.className = 'butler-touch-note';
+      p.textContent = '正在做最后的触屏与遥控接口，尽快上线。';
+      if (wrap) wrap.parentNode.insertBefore(p, wrap.nextSibling);
+    }
+  }
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', applyButlerCard);
+  else applyButlerCard();
+})();
