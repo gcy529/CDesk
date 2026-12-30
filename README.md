@@ -246,3 +246,10 @@ C桌面 的构建始于 **DeepSeek**：项目骨架、核心架构，以及包�
 ## License
 
 [CC BY-NC-ND 4.0](LICENSE)
+
+---
+
+## 同作者开源项目 / 相关工具
+
+- **[C管家（cbutler）](https://github.com/gcy529/cbutler)**：给老车机清缓存、卸预装残留、管理自启动和扫码传 APK 的干净工具箱。配合 C桌面 用，桌面清爽，后台也清爽。
+- **[C-Cube（AI 技能与离线记忆工具箱）](https://github.com/gcy529/c-cube)**：如果你平时也用 Claude Code 等 AI 助手写代码/干活，这个项目给 AI 装上本地离线记忆和错题本，踩过的坑少踩第二次。纯本地开源，免费可用。
